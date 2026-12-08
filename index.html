@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream Quiz</title>
+<meta name="claude:search" content="Site de quiz en français, sombre violet et bleu électrique : anime, football, culture générale, 100 % gratuits. On joue seul ou on crée une partie avec un code à partager sur WhatsApp, puis un classement compare les joueurs. Ressemble à une appli de trivia mobile multijoueur.">
+<meta name="description" content="Dream Quiz : des quiz gratuits en français (anime, foot, culture générale). Crée une partie, partage le code dans ton groupe et grimpe au classement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: arcade du soir, énergique mais net, comme un jeu télé sur téléphone
+   IDEA: un plateau de jeu télévisé : pupitres de réponses lumineux, chrono, tableau des scores
+   PICTURE: la scène du quiz elle-même, avec un grand anneau-chrono et des pupitres qui s'allument
+   COLOUR and TYPE: nuit #0b0a1a, violet #7c3aed, bleu électrique #22d3ee, Outfit pour titres, Inter pour texte
+   LAYOUT: une colonne pour le téléphone, grille de cartes de quiz qui s'ouvre sur grand écran */
+:root{color-scheme:dark;--bg:#0b0a1a;--bg2:#141230;--card:#1a1740;--line:#2c2860;--ink:#f1efff;--mut:#a9a4d6;--vio:#7c3aed;--vio2:#a78bfa;--blu:#22d3ee;--ok:#22c55e;--ko:#ef4444;--gold:#fbbf24}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.big{font-family:Outfit,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+a{color:var(--blu)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{position:sticky;top:0;z-index:5;background:rgba(11,10,26,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px Outfit,sans-serif;color:var(--ink);text-decoration:none}
+.logo svg{width:30px;height:30px}
+.logo b{color:var(--blu)}
+.top .sp{flex:1}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.pill.gold{border-color:var(--gold);color:var(--gold)}
+.hero{padding:28px 0 8px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(34px,6vw,52px)}
+.hero h1 span{color:var(--blu)}
+.hero p{color:var(--mut);max-width:34em;margin:12px 0 18px}
+.stage{position:relative;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#2a1a6b 0%,#120f33 55%,#0b0a1a 100%);border:1px solid var(--line)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border:0;border-radius:14px;background:var(--vio);color:#fff;font-weight:600;text-decoration:none;box-shadow:0 0 0 1px #9f67ff inset,0 8px 24px -8px rgba(124,58,237,.8)}
+.cta.blue{background:var(--blu);color:#06202a;box-shadow:0 8px 24px -8px rgba(34,211,238,.7)}
+.cta.ghost{background:transparent;color:var(--ink);box-shadow:0 0 0 1px var(--line) inset}
+.hbtn{display:flex;flex-wrap:wrap;gap:10px}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;padding:12px 0;min-height:44px}
+.code{font:800 clamp(40px,12vw,56px) Outfit,sans-serif;letter-spacing:.12em;color:var(--blu);text-align:center;margin:8px 0}
+.sheet label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+.sheet select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:50px}
+.sheet .stack{display:grid;gap:10px;margin-top:14px}
+.board{max-width:460px;margin:18px auto;border:1px solid var(--line);border-radius:20px;background:var(--bg2);padding:16px}
+.board h3{font-size:20px}
+.board .sub{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.board ol{list-style:none;margin:0;padding:0}
+.board li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 6px;border-top:1px solid var(--line)}
+.board li .r{font:800 18px Outfit,sans-serif;color:var(--mut);text-align:center}
+.board li:nth-child(1) .r{color:var(--gold)}.board li:nth-child(2) .r{color:#cbd5e1}.board li:nth-child(3) .r{color:#d97706}
+.board li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board li.me{background:rgba(124,58,237,.18);border-radius:10px}
+.board li .sc{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut);font-size:14px}
+.board li .sc b{color:var(--ink);font-size:16px}
+.cta.wa{background:#25d366;color:#05200f;box-shadow:none}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:18px 0 6px;scrollbar-width:none}
+.cats button{flex:none;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:999px;padding:8px 16px;min-height:42px}
+.cats button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding:12px 0 8px}
+.qc{position:relative;text-align:left;border:1px solid var(--line);background:linear-gradient(160deg,var(--card),var(--bg2));color:var(--ink);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:170px;transition:transform .15s,border-color .15s}
+.qc:hover{transform:translateY(-2px);border-color:var(--vio2)}
+.qc .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font:800 18px Outfit,sans-serif;color:#fff}
+.qc h3{font-size:20px}
+.qc p{margin:0;color:var(--mut);font-size:14px}
+.search{position:relative;margin-top:18px}
+.search input{width:100%;font-size:16px;padding:14px 16px 14px 46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:52px}
+.search svg{position:absolute;left:15px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--mut)}
+.sugg{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none;align-items:center}
+.sugg span{flex:none;font-size:13px;color:var(--mut)}
+.sugg button{flex:none;border:1px solid var(--vio);background:rgba(124,58,237,.14);color:var(--ink);border-radius:999px;padding:7px 14px;min-height:40px;font-size:14px}
+.lvls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px 0 0}
+.lvls button{border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:12px;padding:8px 6px;min-height:52px;font-size:14px;line-height:1.2}
+.lvls button b{display:block;font:700 15px Outfit,sans-serif;color:var(--ink)}
+.lvls button.on{border-color:var(--blu);background:rgba(34,211,238,.1)}
+.lvl{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.lvl.facile{background:rgba(34,197,94,.15);color:#4ade80}.lvl.moyen{background:rgba(34,211,238,.14);color:var(--blu)}
+.lvl.difficile{background:rgba(249,115,22,.16);color:#fb923c}.lvl.seigneur{background:rgba(251,191,36,.18);color:var(--gold)}
+.empty{color:var(--mut);padding:18px 0}
+.tag.sp{background:rgba(244,63,94,.16);color:#fb7185}
+.media{margin-top:14px;text-align:center}
+.media .emo{font-size:clamp(44px,13vw,72px);letter-spacing:.08em;line-height:1.2}
+.media img{max-width:100%;max-height:260px;border-radius:14px;display:block;margin:0 auto}
+.media audio{width:100%}
+.gate .ad{border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;background:var(--card)}
+.gate .ad b{display:block;font:700 19px Outfit,sans-serif;margin:4px 0}
+.gate .ad span{color:var(--mut);font-size:14px}
+.gate .dots{display:flex;gap:8px;justify-content:center;margin:6px 0 2px}
+.gate .dots i{width:34px;height:6px;border-radius:9px;background:var(--line)}
+.gate .dots i.on{background:var(--blu)}
+@media(max-width:560px){.lvls{grid-template-columns:repeat(2,minmax(0,1fr))}.lvls button:first-child{grid-column:1/-1}}
+.qc .meta{margin-top:auto;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.tag.free{background:rgba(34,211,238,.14);color:var(--blu)}
+.tag.prem{background:rgba(251,191,36,.14);color:var(--gold)}
+.best{margin-left:auto}
+.pub{margin:18px 0;border:1px dashed var(--line);border-radius:16px;padding:14px;display:flex;gap:14px;align-items:center;background:rgba(124,58,237,.06);min-height:90px}
+.pub.reg{display:block;border:0;background:none;padding:0;text-align:center}
+.pub .t{flex:1}
+.pub b{display:block;font-family:Outfit,sans-serif;font-size:18px}
+.pub span{color:var(--mut);font-size:14px}
+.pub .lbl{font-size:11px;color:var(--mut);display:block;margin-bottom:2px}
+section.band{padding:26px 0}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.how div{border-top:2px solid var(--vio);padding-top:10px}
+.how b{font-family:Outfit,sans-serif;font-size:18px;display:block}
+.how span{color:var(--mut);font-size:14px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:22px 0 40px}
+/* écran de jeu */
+#play,#result{display:none}
+body.playing #home,body.result #home{display:none}
+body.playing #play{display:block}
+body.result #result{display:block}
+.qhead{display:flex;align-items:center;gap:12px;padding:18px 0 6px}
+.qhead .t{flex:1}
+.qhead h2{font-size:22px}
+.qhead small{color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--vio),var(--blu));transition:width .3s}
+.ring{width:62px;height:62px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 20px Outfit,sans-serif}
+.qbox{margin:22px 0 14px;padding:22px;border-radius:20px;background:linear-gradient(160deg,#221d55,#151236);border:1px solid var(--line)}
+.qbox .n{color:var(--blu);font-weight:600;font-size:14px}
+.qbox h3{font-size:clamp(22px,4.4vw,30px);margin-top:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:64px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;transition:background .15s,border-color .15s}
+.opt:hover:not([disabled]){border-color:var(--blu)}
+.opt .k{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--bg);font:800 15px Outfit,sans-serif;color:var(--vio2)}
+.opt.good{background:rgba(34,197,94,.18);border-color:var(--ok)}
+.opt.bad{background:rgba(239,68,68,.16);border-color:var(--ko)}
+.opt[disabled]{cursor:default}
+.feed{min-height:56px;padding:12px 0;color:var(--mut)}
+.feed b{color:var(--ink)}
+.next{width:100%}
+/* résultat */
+.card{margin:22px auto 10px;max-width:460px;text-align:center;padding:28px 20px;border-radius:24px;background:radial-gradient(120% 80% at 50% 0%,#3b1f8f,#151236 70%);border:1px solid var(--vio)}
+.card .big{font-size:clamp(64px,18vw,96px);color:var(--blu)}
+.card .big small{font-size:.4em;color:var(--mut)}
+.card h2{font-size:26px;margin:6px 0}
+.card p{color:var(--mut);margin:6px 0}
+.card .brand{margin-top:16px;font:700 15px Outfit,sans-serif;color:var(--vio2)}
+.acts{display:grid;gap:10px;max-width:460px;margin:12px auto}
+.acts .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tip{max-width:460px;margin:6px auto;color:var(--mut);font-size:14px;text-align:center}
+/* fenêtres */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(5,4,15,.78);display:none;align-items:flex-end;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:480px;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:22px}
+.sheet h2{font-size:26px}
+.sheet p{color:var(--mut)}
+.sheet ul{padding-left:18px;color:var(--ink)}
+.sheet input,.sheet select{width:100%;font-size:18px;letter-spacing:.06em;text-transform:uppercase;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:50px}
+.sheet .row{display:flex;gap:10px;margin-top:10px}
+.sheet .row>*{flex:1}
+.msg{min-height:24px;font-size:14px;margin-top:8px}
+.msg.ok{color:var(--ok)}.msg.ko{color:var(--ko)}
+.x{float:right;background:none;border:0;color:var(--mut);font-size:28px;line-height:1;width:44px;height:44px}
+#admin{display:none;padding:18px 0 30px}
+body.admin #home{display:none}body.admin #admin{display:block}
+.adm h2{font-size:28px;margin-bottom:6px}
+.adm .box{border:1px solid var(--line);border-radius:18px;background:var(--bg2);padding:16px;margin:14px 0}
+.adm .box h3{font-size:20px;margin-bottom:8px}
+.adm label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.adm input,.adm select,.adm textarea{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+.adm .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis div{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.kpis b{display:block;font:800 30px Outfit,sans-serif;color:var(--blu)}
+.kpis span{font-size:13px;color:var(--mut)}
+.alist{list-style:none;margin:0;padding:0}
+.alist li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.alist li .g{flex:1;min-width:180px}
+.alist li small{color:var(--mut);display:block}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px}
+.mini.danger{border-color:#7f1d1d;color:#fca5a5}
+.mini.danger.sure{background:var(--ko);color:#fff}
+.qedit{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
+.qedit .ch{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;margin-top:6px}
+.qedit .ch input[type=radio]{min-height:0;width:22px;height:22px;accent-color:var(--ok)}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.adm .row2{grid-template-columns:1fr}}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero .stage{order:-1}.how{grid-template-columns:1fr}}
+@media(max-width:460px){.opts{grid-template-columns:1fr}.pub{flex-wrap:wrap}.pub .cta{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:1}}
+.glow{animation:glow 2.4s ease-in-out infinite}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#" id="home-link" aria-label="Dream Quiz, accueil">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="9" fill="url(#lg)"/><path d="M12 12.5a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.2-1.6 2.3v.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="16" cy="23" r="1.7" fill="#fff"/></svg>
+    Dream<b>Quiz</b></a>
+  <span class="sp"></span>
+  <button class="pill" id="hdr-create" type="button">Créer une partie</button>
+</div></header>
+
+<main class="wrap">
+<div id="home">
+  <div class="hero">
+    <div>
+      <h1>Tu crois tout savoir ? <span>Prouve-le.</span></h1>
+      <p>Anime, foot, culture générale : des quiz en français à jouer seul ou entre amis. Crée une partie, envoie le code dans ton groupe WhatsApp, et le classement dit qui est le meilleur.</p>
+      <div class="hbtn">
+        <button class="cta" type="button" id="create-btn">Créer une partie entre amis</button>
+        <button class="cta ghost" type="button" id="join-btn">Rejoindre avec un code</button>
+      </div>
+      <button class="lnk" type="button" id="random-btn">ou jouer seul un quiz au hasard</button>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <svg viewBox="0 0 400 300">
+        <defs>
+          <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".55"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient>
+          <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2470"/><stop offset="1" stop-color="#14113a"/></linearGradient>
+          <radialGradient id="floor" cx=".5" cy="0" r=".7"><stop offset="0" stop-color="#22d3ee" stop-opacity=".35"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+        </defs>
+        <polygon class="glow" points="90,0 130,0 170,300 40,300" fill="url(#beam)"/>
+        <polygon class="glow" points="270,0 310,0 360,300 230,300" fill="url(#beam)" style="animation-delay:1.2s"/>
+        <ellipse cx="200" cy="270" rx="210" ry="40" fill="url(#floor)"/>
+        <!-- anneau chrono -->
+        <circle cx="200" cy="92" r="52" fill="#120f33" stroke="#2c2860" stroke-width="10"/>
+        <circle cx="200" cy="92" r="52" fill="none" stroke="#22d3ee" stroke-width="10" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="90" transform="rotate(-90 200 92)"/>
+        <text x="200" y="106" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="40" fill="#f1efff">14</text>
+        <!-- pupitres -->
+        <g font-family="Outfit,sans-serif" font-weight="800" font-size="18">
+          <g transform="translate(40 170)"><rect width="150" height="44" rx="12" fill="url(#desk)" stroke="#2c2860"/><rect x="8" y="8" width="28" height="28" rx="8" fill="#0b0a1a"/><text x="22" y="28" text-anchor="middle" fill="#a78bfa">A</text><rect x="46" y="19" width="80" height="7" rx="3.5" fill="#3a3480"/></g>
+          <g transform="translate(210 170)"><rect width="150" height="44" rx="12" fill="#14532d" stroke="#22c55e" stroke-width="2"/><rect x="8" y="8" width="28" height="28" rx="8" fill="#0b0a1a"/><text x="22" y="28" text-anchor="middle" fill="#22c55e">B</text><rect x="46" y="19" width="80" height="7" rx="3.5" fill="#22c55e" opacity=".7"/></g>
+          <g transform="translate(40 224)"><rect width="150" height="44" rx="12" fill="url(#desk)" stroke="#2c2860"/><rect x="8" y="8" width="28" height="28" rx="8" fill="#0b0a1a"/><text x="22" y="28" text-anchor="middle" fill="#a78bfa">C</text><rect x="46" y="19" width="64" height="7" rx="3.5" fill="#3a3480"/></g>
+          <g transform="translate(210 224)"><rect width="150" height="44" rx="12" fill="url(#desk)" stroke="#2c2860"/><rect x="8" y="8" width="28" height="28" rx="8" fill="#0b0a1a"/><text x="22" y="28" text-anchor="middle" fill="#a78bfa">D</text><rect x="46" y="19" width="90" height="7" rx="3.5" fill="#3a3480"/></g>
+        </g>
+        <g fill="#fbbf24"><circle cx="330" cy="50" r="3"/><circle cx="62" cy="70" r="2.5"/><circle cx="350" cy="130" r="2"/><circle cx="48" cy="130" r="2"/></g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- EMPLACEMENT PUB n°1 (haut de l'accueil) : colle ici le code de ta régie pub, à la place du commentaire -->
+  <aside class="pub" id="pub-top"></aside>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q-search" type="search" placeholder="Cherche un quiz : One Piece, foot, capitales…" aria-label="Chercher un quiz" autocomplete="off">
+  </div>
+  <div class="sugg" id="sugg" aria-label="Suggestions de quiz"></div>
+  <div class="lvls" id="lvls" role="group" aria-label="Niveau de difficulté"></div>
+  <nav class="cats" id="cats" aria-label="Catégories"></nav>
+  <div class="grid" id="grid"></div>
+
+  <!-- EMPLACEMENT PUB n°2 (sous la liste des quiz) : colle ici le code de ta régie pub -->
+  <aside class="pub" id="pub-home"></aside>
+
+  <section class="band">
+    <h2 style="font-size:26px;margin-bottom:14px">Comment ça marche</h2>
+    <div class="how">
+      <div><b>1. Choisis un quiz</b><span>Tous les quiz sont gratuits, sans inscription. Anime, foot, culture : il y en a pour tout le monde.</span></div>
+      <div><b>2. Réponds vite</b><span>20 secondes par question. Plus tu réponds vite, plus tu marques de points.</span></div>
+      <div><b>3. Joue entre amis</b><span>Crée une partie, envoie le code dans ton groupe WhatsApp et regarde le classement se remplir.</span></div>
+    </div>
+  </section>
+</div>
+
+<div id="play">
+  <div class="qhead">
+    <div class="t"><h2 id="p-title"></h2><small id="p-count"></small></div>
+    <div class="ring" aria-label="Temps restant"><svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" fill="none" stroke="#2c2860" stroke-width="6"/><circle id="ring-c" cx="31" cy="31" r="26" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="0"/></svg><b id="p-time">20</b></div>
+  </div>
+  <div class="bar"><i id="p-bar"></i></div>
+  <div class="qbox"><div class="n" id="p-n"></div><h3 id="p-q"></h3><div class="media" id="p-media" hidden></div></div>
+  <div class="opts" id="p-opts"></div>
+  <div class="feed" id="p-feed" aria-live="polite"></div>
+  <button class="cta next" id="p-next" type="button" hidden>Question suivante</button>
+</div>
+
+<div id="result">
+  <div class="card" id="r-card">
+    <div class="big" id="r-score"></div>
+    <h2 id="r-title"></h2>
+    <p id="r-quiz"></p>
+    <p id="r-pts"></p>
+    <div class="brand">DreamQuiz · Tu fais mieux ?</div>
+  </div>
+  <div class="board" id="r-board" hidden>
+    <h3 id="b-title">Classement</h3>
+    <p class="sub" id="b-sub"></p>
+    <ol id="b-list"></ol>
+  </div>
+  <div class="acts">
+    <a class="cta wa" id="r-wa" href="#" target="_blank" rel="noopener">Défier mes amis sur WhatsApp</a>
+    <div class="row">
+      <button class="cta ghost" type="button" id="r-copy">Copier mon score</button>
+      <button class="cta ghost" type="button" id="r-again">Rejouer</button>
+    </div>
+    <button class="cta blue" type="button" id="r-home">Choisir un autre quiz</button>
+  </div>
+  <p class="tip">Pour TikTok ou ton statut : fais une capture d'écran de la carte ci-dessus et ajoute #DreamQuiz.</p>
+  <!-- EMPLACEMENT PUB n°3 (écran de résultat, le plus vu) : colle ici le code de ta régie pub -->
+  <aside class="pub" id="pub-result"></aside>
+</div>
+
+<div id="admin" class="adm">
+  <div id="ad-login">
+    <h2>Espace admin</h2>
+    <p style="color:var(--mut)">Réservé au créateur du site. Connexion avec le compte créé dans Firebase.</p>
+    <div class="box" style="max-width:420px">
+      <label for="ad-mail">E-mail</label><input id="ad-mail" type="email" autocomplete="username">
+      <label for="ad-pass">Mot de passe</label><input id="ad-pass" type="password" autocomplete="current-password">
+      <div style="margin-top:14px"><button class="cta" type="button" id="ad-go" style="width:100%">Se connecter</button></div>
+      <div class="msg" id="ad-lmsg" role="status"></div>
+    </div>
+  </div>
+  <div id="ad-panel" hidden>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <h2 style="flex:1">Tableau de bord</h2>
+      <button class="mini" type="button" id="ad-refresh">Actualiser</button>
+      <button class="mini" type="button" id="ad-out">Se déconnecter</button>
+    </div>
+    <p style="color:var(--mut);margin:0"><a href="#" id="ad-site">Voir le site</a></p>
+    <div class="kpis" id="ad-kpis" style="margin-top:14px"></div>
+    <div class="box"><h3>Quiz les plus joués en partie</h3><ul class="alist" id="ad-top"></ul></div>
+    <div class="box"><h3>Parties récentes</h3><p style="color:var(--mut);font-size:14px;margin:0">Touche une partie pour voir ses joueurs et retirer un faux score.</p><ul class="alist" id="ad-parties"></ul></div>
+    <div class="box"><h3>Quiz ajoutés depuis l'admin</h3><ul class="alist" id="ad-quizzes"></ul></div>
+    <div class="box" id="ad-form">
+      <h3>Nouveau quiz</h3>
+      <p style="color:var(--mut);font-size:14px;margin:0">Il apparaît tout de suite sur le site, sans toucher au code. Remplis au moins 5 questions et coche la bonne réponse de chacune.</p>
+      <div class="row2">
+        <div><label for="nq-title">Titre</label><input id="nq-title" maxlength="60" placeholder="Ex. One Piece : arc Wano"></div>
+        <div><label for="nq-cat">Catégorie</label><input id="nq-cat" maxlength="20" list="nq-cats" placeholder="Ex. Anime"><datalist id="nq-cats"></datalist></div>
+      </div>
+      <label for="nq-desc">Description courte</label><input id="nq-desc" maxlength="90" placeholder="Ex. Pour ceux qui ont tout vu.">
+      <div class="row2">
+        <div><label for="nq-lvl">Niveau</label><select id="nq-lvl"><option value="facile">Facile</option><option value="moyen" selected>Moyen</option><option value="difficile">Difficile</option><option value="seigneur">Seigneur des quiz</option></select></div>
+        <div><label for="nq-fmt">Type de quiz</label><select id="nq-fmt"><option value="texte">Questions classiques</option><option value="emoji">Devine avec des emojis</option><option value="image">Image (devine l'anime, les yeux…)</option><option value="audio">Son (voix, générique…)</option></select></div>
+      </div>
+      <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="nq-sp" style="width:22px;min-height:0;height:22px;accent-color:var(--vio)"> Quiz spécial : débloqué après 3 pubs</label>
+      <p id="nq-warn" style="color:#fbbf24;font-size:14px;margin:6px 0 0" hidden>Images et sons : utilise uniquement des fichiers que tu as le droit d'utiliser (tes dessins, des images libres de droits). Les captures d'anime et les extraits de voix sont protégés par le droit d'auteur : ils peuvent faire retirer ton site ou bloquer ta régie pub. Mets les fichiers dans le dossier « media » de ton site et écris par exemple media/yeux1.jpg, ou colle un lien https.</p>
+      <div id="nq-qs"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+        <button class="mini" type="button" id="nq-add">+ Ajouter une question</button>
+        <button class="cta" type="button" id="nq-save">Publier le quiz</button>
+      </div>
+      <div class="msg" id="nq-msg" role="status"></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <p>Dream Quiz, créé par <b id="f-name">Lucifer Dreamwalker</b> (Dream Academy). Une erreur dans une question, une idée de quiz ou une pub à placer ? Écris sur WhatsApp : <a id="f-wa" href="https://wa.me/22372722238" target="_blank" rel="noopener">+223 72 72 22 38</a>.</p>
+</div></footer>
+
+<div class="modal gate" id="gmodal" role="dialog" aria-modal="true" aria-labelledby="g-title">
+  <div class="sheet">
+    <button class="x" type="button" id="g-close" aria-label="Fermer">×</button>
+    <h2 id="g-title">Quiz spécial</h2>
+    <p id="g-lead">Regarde 3 courtes pubs pour débloquer tous les quiz spéciaux pendant 24 heures. C'est ce qui garde Dream Quiz gratuit.</p>
+    <div class="dots" id="g-dots"><i></i><i></i><i></i></div>
+    <div class="ad" id="g-ad"></div>
+    <button class="cta" type="button" id="g-next" style="width:100%"></button>
+  </div>
+</div>
+
+<div class="modal" id="pmodal" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+  <div class="sheet">
+    <button class="x" type="button" id="pm-close" aria-label="Fermer">×</button>
+    <div id="pv-create">
+      <h2 id="pm-title">Créer une partie</h2>
+      <p>Tes amis répondent aux mêmes questions, chacun sur son téléphone, quand il veut pendant 7 jours. Le classement se met à jour à chaque joueur.</p>
+      <label for="pc-name">Ton pseudo</label>
+      <input id="pc-name" maxlength="20" autocomplete="nickname" style="text-transform:none;letter-spacing:0" placeholder="Ex. ZoroDu75">
+      <label for="pc-quiz">Le quiz</label>
+      <select id="pc-quiz"></select>
+      <div class="stack"><button class="cta" type="button" id="pc-go">Créer la partie</button></div>
+    </div>
+    <div id="pv-done" hidden>
+      <h2>Ta partie est prête</h2>
+      <p>Envoie ce code dans ton groupe. Ceux qui ouvrent le lien arrivent directement dans la partie.</p>
+      <div class="code" id="pd-code"></div>
+      <div class="stack">
+        <a class="cta wa" id="pd-wa" href="#" target="_blank" rel="noopener">Envoyer l'invitation sur WhatsApp</a>
+        <button class="cta ghost" type="button" id="pd-copy">Copier l'invitation</button>
+        <button class="cta blue" type="button" id="pd-play">Jouer maintenant</button>
+      </div>
+    </div>
+    <div id="pv-join" hidden>
+      <h2>Rejoindre une partie</h2>
+      <label for="pj-code">Code de la partie</label>
+      <input id="pj-code" maxlength="6" autocomplete="off" placeholder="EX. K7P2QX">
+      <label for="pj-name">Ton pseudo</label>
+      <input id="pj-name" maxlength="20" autocomplete="nickname" style="text-transform:none;letter-spacing:0" placeholder="Ex. LuffyDeBamako">
+      <div class="stack"><button class="cta" type="button" id="pj-go">Rejoindre</button></div>
+    </div>
+    <div class="msg" id="pm-msg" role="status"></div>
+  </div>
+</div>
+
+<script>
+{
+/* ============ RÉGLAGES : modifie seulement ces lignes ============ */
+const CONFIG = {
+  siteUrl: "https://dreamquiz.netlify.app",          // l'adresse de ton site une fois en ligne
+  whatsapp: "22372722238",                            // ton numéro WhatsApp, indicatif sans + (Mali = 223)
+  createur: "Lucifer Dreamwalker",                   // nom affiché comme créateur du site
+  firebaseUrl: "https://dream-quizz-default-rtdb.europe-west1.firebasedatabase.app",                                    // adresse de ta base Firebase (voir le guide), ex. "https://dream-quiz-123-default-rtdb.europe-west1.firebasedatabase.app"
+  firebaseApiKey: "AIzaSyBZ5YCH7ApidUTY_xzA3pmLScLmPHLSHdA",                                 // "Clé API Web" de ton projet Firebase (pour l'espace admin, voir le guide)
+  dureePartieJours: 7,
+  pubsPourDebloquer: 3,                               // nombre de pubs à regarder pour débloquer les quiz spéciaux
+  dureeDeblocageHeures: 24,                                // durée pendant laquelle on peut jouer une partie
+  // Pubs "maison" : tes propres produits, affichés tant que tu n'as pas de régie pub
+  pubs: [
+    {titre:"Kit Business Pro : 30 templates Canva", texte:"20 posts et 10 stories prêts à publier pour ton business, avec Canva gratuit.", bouton:"Voir le kit", lien:"https://uvxomolk.mychariow.shop/prd_nn4kkphq"},
+    {titre:"31 outils gratuits pour gagner de l'argent en ligne", texte:"Le guide Dream Academy pour démarrer sans budget.", bouton:"Voir le guide", lien:"https://uvxomolk.mychariow.shop"}
+  ]
+};
+
+/* ============ LES QUIZ ============
+   Pour ajouter un quiz : copie un bloc { ... } et change le contenu.
+   r = numéro de la bonne réponse (0 = la 1re, 1 = la 2e, 2 = la 3e, 3 = la 4e).
+   Plus simple : ajoute tes quiz depuis l'espace admin (monsite/#admin), sans toucher au code. */
+const QUIZ = [
+ {id:"culture", niveau:"facile", titre:"Culture générale", cat:"Culture", couleur:"#7c3aed", desc:"Les bases que tout le monde devrait connaître.", questions:[
+  {q:"Quel est le plus grand océan du monde ?", c:["Atlantique","Indien","Pacifique","Arctique"], r:2},
+  {q:"Combien de côtés a un hexagone ?", c:["5","6","7","8"], r:1},
+  {q:"Qui a peint La Joconde ?", c:["Picasso","Van Gogh","Michel-Ange","Léonard de Vinci"], r:3},
+  {q:"Quelle planète est la plus proche du Soleil ?", c:["Mercure","Vénus","Mars","Terre"], r:0},
+  {q:"Combien de jours compte une année bissextile ?", c:["364","365","366","367"], r:2},
+  {q:"Quel est le symbole chimique de l'or ?", c:["Or","Au","Ag","Go"], r:1},
+  {q:"Quelle langue parle-t-on principalement au Brésil ?", c:["Espagnol","Portugais","Français","Anglais"], r:1},
+  {q:"Combien de minutes y a-t-il dans 3 heures ?", c:["120","150","180","300"], r:2},
+  {q:"Qui a écrit « Les Misérables » ?", c:["Victor Hugo","Molière","Émile Zola","Jules Verne"], r:0},
+  {q:"Quel gaz les plantes absorbent-elles pour la photosynthèse ?", c:["Oxygène","Azote","Hélium","Dioxyde de carbone"], r:3}
+ ]},
+ {id:"anime", niveau:"facile", titre:"Anime et manga", cat:"Anime", couleur:"#ec4899", desc:"One Piece, Naruto, Dragon Ball et les autres.", questions:[
+  {q:"Comment s'appelle le héros de One Piece ?", c:["Zoro","Monkey D. Luffy","Ace","Sanji"], r:1},
+  {q:"Dans Naruto, comment s'appelle le village de Naruto ?", c:["Konoha","Suna","Kiri","Kumo"], r:0},
+  {q:"Quel est le nom saiyan de Son Goku ?", c:["Vegeta","Raditz","Kakarot","Bardock"], r:2},
+  {q:"Qui est le personnage principal de Death Note ?", c:["L","Ryuk","Near","Light Yagami"], r:3},
+  {q:"Qui est le héros de L'Attaque des Titans ?", c:["Eren Jäger","Levi","Armin","Reiner"], r:0},
+  {q:"Quel studio a réalisé Le Voyage de Chihiro ?", c:["Toei Animation","Studio Ghibli","MAPPA","Pierrot"], r:1},
+  {q:"Comment s'appelle le héros de Demon Slayer ?", c:["Zenitsu","Inosuke","Tanjiro Kamado","Giyu"], r:2},
+  {q:"Qui est l'auteur du manga One Piece ?", c:["Akira Toriyama","Masashi Kishimoto","Eiichiro Oda","Tite Kubo"], r:2},
+  {q:"Quel Pokémon accompagne Sacha depuis le début de l'anime ?", c:["Salamèche","Pikachu","Évoli","Carapuce"], r:1},
+  {q:"Comment s'appelle le héros de My Hero Academia ?", c:["Izuku Midoriya","Katsuki Bakugo","Shoto Todoroki","All Might"], r:0}
+ ]},
+ {id:"foot", niveau:"facile", titre:"Football : Mondial, CAN et clubs", cat:"Football", couleur:"#22c55e", desc:"Coupes du monde, CAN et grands clubs.", questions:[
+  {q:"Quel pays a gagné la Coupe du monde 2022 ?", c:["France","Brésil","Argentine","Croatie"], r:2},
+  {q:"Dans quel pays s'est jouée la Coupe du monde 2010 ?", c:["Afrique du Sud","Allemagne","Brésil","Maroc"], r:0},
+  {q:"Combien de joueurs chaque équipe a-t-elle sur le terrain ?", c:["9","10","11","12"], r:2},
+  {q:"Quel pays a remporté le plus de Coupes du monde ?", c:["Allemagne","Italie","Argentine","Brésil"], r:3},
+  {q:"Quel est le premier pays africain à atteindre les demi-finales d'une Coupe du monde (2022) ?", c:["Sénégal","Maroc","Cameroun","Ghana"], r:1},
+  {q:"Quel pays a remporté la CAN 2023, jouée début 2024 ?", c:["Nigeria","Sénégal","Côte d'Ivoire","Égypte"], r:2},
+  {q:"Quel pays a organisé cette CAN 2023 ?", c:["Côte d'Ivoire","Cameroun","Maroc","Égypte"], r:0},
+  {q:"Combien de minutes dure un match, sans les prolongations ?", c:["80","90","100","120"], r:1},
+  {q:"Dans quel club Lionel Messi a-t-il joué de ses débuts pros jusqu'en 2021 ?", c:["Real Madrid","PSG","FC Barcelone","Inter Miami"], r:2},
+  {q:"Quel joueur a remporté le Ballon d'Or 2025 ?", c:["Lamine Yamal","Kylian Mbappé","Ousmane Dembélé","Mohamed Salah"], r:2}
+ ]},
+ {id:"capitales", niveau:"facile", titre:"Capitales du monde", cat:"Culture", couleur:"#f59e0b", desc:"Un tour du monde en 10 capitales.", questions:[
+  {q:"Quelle est la capitale du Japon ?", c:["Osaka","Kyoto","Tokyo","Yokohama"], r:2},
+  {q:"Quelle est la capitale du Canada ?", c:["Toronto","Ottawa","Montréal","Vancouver"], r:1},
+  {q:"Quelle est la capitale de l'Australie ?", c:["Sydney","Melbourne","Canberra","Perth"], r:2},
+  {q:"Quelle est la capitale du Brésil ?", c:["Rio de Janeiro","São Paulo","Brasília","Salvador"], r:2},
+  {q:"Quelle est la capitale de la Turquie ?", c:["Istanbul","Ankara","Izmir","Antalya"], r:1},
+  {q:"Quelle est la capitale de la Corée du Sud ?", c:["Séoul","Busan","Pyongyang","Incheon"], r:0},
+  {q:"Quelle est la capitale de l'Égypte ?", c:["Alexandrie","Louxor","Le Caire","Gizeh"], r:2},
+  {q:"Quelle est la capitale du Sénégal ?", c:["Dakar","Thiès","Saint-Louis","Touba"], r:0},
+  {q:"Quelle est la capitale de l'Inde ?", c:["Mumbai","New Delhi","Calcutta","Bangalore"], r:1},
+  {q:"Quelle est la capitale de la Côte d'Ivoire (capitale politique officielle) ?", c:["Abidjan","Bouaké","Yamoussoukro","San-Pédro"], r:2}
+ ]},
+ {id:"anime-expert", niveau:"difficile", titre:"Anime niveau otaku", cat:"Anime", couleur:"#a855f7", desc:"Pour les vrais otaku. Les touristes s'abstenir.", questions:[
+  {q:"Dans One Piece, comment s'appelle le navire qui remplace le Vogue Merry ?", c:["Red Force","Thousand Sunny","Moby Dick","Oro Jackson"], r:1},
+  {q:"Comment s'appelle le démon renard à neuf queues scellé en Naruto ?", c:["Shukaku","Gyûki","Kurama","Matatabi"], r:2},
+  {q:"Quel est le nom de famille de Gon dans Hunter x Hunter ?", c:["Zoldyck","Freecss","Lucilfer","Kurta"], r:1},
+  {q:"Dans Fullmetal Alchemist, quel frère Elric a perdu tout son corps ?", c:["Edward","Alphonse","Hohenheim","Aucun des deux"], r:1},
+  {q:"Dans Jujutsu Kaisen, de quel fléau Yuji Itadori avale-t-il un doigt ?", c:["Mahito","Jogo","Ryomen Sukuna","Hanami"], r:2},
+  {q:"Dans Dragon Ball Z, quel guerrier venu du futur tranche Freezer à son arrivée sur Terre ?", c:["Gohan","Trunks","Vegeta","Piccolo"], r:1},
+  {q:"Dans Death Note, quel shinigami fait tomber le cahier dans le monde des humains ?", c:["Rem","Ryuk","Sidoh","Gelus"], r:1},
+  {q:"Dans L'Attaque des Titans, quel est le mur le plus extérieur ?", c:["Sina","Rose","Maria","Paradis"], r:2},
+  {q:"Quel studio anime Demon Slayer ?", c:["MAPPA","ufotable","Bones","Wit Studio"], r:1},
+  {q:"Au début de Bleach, que devient Ichigo Kurosaki ?", c:["Un hollow","Un shinigami","Un quincy","Un arrancar"], r:1}
+ ]},
+ {id:"legendes", niveau:"difficile", titre:"Légendes du foot", cat:"Football", couleur:"#16a34a", desc:"Ballon d'Or, records et stars africaines.", questions:[
+  {q:"Quel est le seul joueur africain à avoir gagné le Ballon d'Or ?", c:["Didier Drogba","Samuel Eto'o","George Weah","Roger Milla"], r:2},
+  {q:"Qui a gagné le Ballon d'Or 2024 ?", c:["Vinícius Júnior","Rodri","Jude Bellingham","Erling Haaland"], r:1},
+  {q:"Quel pays a remporté l'Euro 2024 ?", c:["Angleterre","France","Espagne","Allemagne"], r:2},
+  {q:"Combien de Coupes du monde Pelé a-t-il gagnées ?", c:["1","2","3","4"], r:2},
+  {q:"De quel pays est Samuel Eto'o ?", c:["Cameroun","Nigeria","Gabon","Côte d'Ivoire"], r:0},
+  {q:"Dans quel club anglais Didier Drogba est-il devenu une légende ?", c:["Arsenal","Liverpool","Chelsea","Manchester United"], r:2},
+  {q:"Quel pays a remporté la CAN 2021, son tout premier titre ?", c:["Sénégal","Algérie","Maroc","Mali"], r:0},
+  {q:"Quel pays a gagné le plus de CAN ?", c:["Cameroun","Ghana","Nigeria","Égypte"], r:3},
+  {q:"Qui a marqué un triplé en finale de la Coupe du monde 2022 ?", c:["Lionel Messi","Kylian Mbappé","Julián Álvarez","Olivier Giroud"], r:1},
+  {q:"Combien de Ballons d'Or Lionel Messi a-t-il gagnés ?", c:["5","6","7","8"], r:3}
+ ]},
+ {id:"sciences", niveau:"moyen", titre:"Sciences et corps humain", cat:"Culture", couleur:"#0ea5e9", desc:"Corps humain, espace et chimie.", questions:[
+  {q:"Combien d'os compte le squelette d'un adulte ?", c:["186","206","226","306"], r:1},
+  {q:"Quel est le plus grand organe du corps humain ?", c:["Le foie","Les poumons","La peau","Le cerveau"], r:2},
+  {q:"Combien de chromosomes possède une cellule humaine normale ?", c:["23","44","46","48"], r:2},
+  {q:"Quels organes filtrent le sang et produisent l'urine ?", c:["Les reins","Le foie","La rate","Le pancréas"], r:0},
+  {q:"Quelle est la plus grande planète du système solaire ?", c:["Saturne","Jupiter","Neptune","Terre"], r:1},
+  {q:"Quelle est environ la vitesse de la lumière dans le vide ?", c:["300 km/s","3 000 km/s","30 000 km/s","300 000 km/s"], r:3},
+  {q:"Quelle est la formule chimique de l'eau ?", c:["H2O","CO2","O2","NaCl"], r:0},
+  {q:"Qui a formulé la théorie de la relativité ?", c:["Isaac Newton","Albert Einstein","Marie Curie","Galilée"], r:1},
+  {q:"À quelle température l'eau bout-elle au niveau de la mer ?", c:["90 °C","100 °C","110 °C","120 °C"], r:1},
+  {q:"Quel organe pompe le sang dans tout le corps ?", c:["Le cœur","Les poumons","Le cerveau","L'estomac"], r:0}
+ ]},
+ {id:"afrique-expert", niveau:"difficile", titre:"Afrique niveau expert", cat:"Culture", couleur:"#ea580c", desc:"Capitales, histoire et géographie du continent.", questions:[
+  {q:"Quel est le pays le plus peuplé d'Afrique ?", c:["Éthiopie","Égypte","Nigeria","RD Congo"], r:2},
+  {q:"Qui est devenu président de l'Afrique du Sud en 1994 ?", c:["Thabo Mbeki","Nelson Mandela","Jacob Zuma","Desmond Tutu"], r:1},
+  {q:"Dans quelle ville se trouve le siège de l'Union africaine ?", c:["Addis-Abeba","Nairobi","Le Caire","Abuja"], r:0},
+  {q:"Quel est le plus grand lac d'Afrique ?", c:["Lac Tanganyika","Lac Tchad","Lac Malawi","Lac Victoria"], r:3},
+  {q:"Quel canal relie la mer Méditerranée à la mer Rouge ?", c:["Canal de Panama","Canal de Suez","Canal de Corinthe","Canal du Mozambique"], r:1},
+  {q:"Quelle est la capitale du Maroc ?", c:["Casablanca","Marrakech","Rabat","Fès"], r:2},
+  {q:"Quelle est la capitale du Cameroun ?", c:["Douala","Yaoundé","Garoua","Bafoussam"], r:1},
+  {q:"En 1957, quel pays mené par Kwame Nkrumah devient indépendant ?", c:["Ghana","Guinée","Kenya","Togo"], r:0},
+  {q:"Entre quels pays se trouvent les chutes Victoria ?", c:["Kenya et Tanzanie","Zambie et Zimbabwe","Angola et Namibie","Malawi et Mozambique"], r:1},
+  {q:"Quelle est la capitale de la RD Congo ?", c:["Lubumbashi","Brazzaville","Kinshasa","Goma"], r:2}
+ ]},
+ {id:"anime-moyen", niveau:"moyen", titre:"Anime : les incontournables", cat:"Anime", couleur:"#db2777", desc:"Tu as regardé les grands classiques ? Prouve-le.", questions:[
+  {q:"Dans One Piece, quel est le rêve de Zoro ?", c:["Devenir roi des pirates","Devenir le meilleur bretteur du monde","Trouver le All Blue","Dessiner la carte du monde"], r:1},
+  {q:"Dans Naruto, qui est le maître de l'équipe 7 ?", c:["Jiraiya","Iruka","Kakashi Hatake","Asuma"], r:2},
+  {q:"Dans Dragon Ball, combien de Dragon Balls faut-il réunir pour invoquer Shenron ?", c:["5","6","7","9"], r:2},
+  {q:"Dans Death Note, quel surnom le public donne-t-il au tueur mystérieux ?", c:["L","Kira","Mello","Near"], r:1},
+  {q:"Dans L'Attaque des Titans, quel est le nom de famille de Mikasa ?", c:["Jäger","Arlert","Ackerman","Braun"], r:2},
+  {q:"Dans Demon Slayer, qui est Nezuko pour Tanjiro ?", c:["Sa cousine","Sa sœur","Son amie d'enfance","Sa maîtresse d'armes"], r:1},
+  {q:"Dans My Hero Academia, comment s'appelle le lycée des héros ?", c:["Shiketsu","Yuei (U.A.)","Ketsubutsu","Isamu"], r:1},
+  {q:"Dans Jujutsu Kaisen, quel professeur porte un bandeau sur les yeux ?", c:["Satoru Gojo","Kento Nanami","Masamichi Yaga","Suguru Geto"], r:0},
+  {q:"Dans Hunter x Hunter, quel ami de Gon vient d'une famille d'assassins ?", c:["Kurapika","Leorio","Kirua (Killua)","Hisoka"], r:2},
+  {q:"De quel type est Pikachu ?", c:["Feu","Électrik","Normal","Fée"], r:1}
+ ]},
+ {id:"foot-moyen", niveau:"moyen", titre:"Football : clubs et sélections", cat:"Football", couleur:"#15803d", desc:"Surnoms, clubs et grands titres.", questions:[
+  {q:"Quel club a remporté le plus de Ligues des champions ?", c:["AC Milan","Bayern Munich","Real Madrid","Liverpool"], r:2},
+  {q:"Quel pays a remporté la Copa América 2024 ?", c:["Brésil","Argentine","Uruguay","Colombie"], r:1},
+  {q:"Quel est le surnom de l'équipe du Cameroun ?", c:["Les Éléphants","Les Lions indomptables","Les Super Eagles","Les Black Stars"], r:1},
+  {q:"Quel est le surnom de l'équipe du Sénégal ?", c:["Les Lions de la Teranga","Les Aigles","Les Fennecs","Les Pharaons"], r:0},
+  {q:"Quel pays a organisé la Coupe du monde 2022 ?", c:["Émirats arabes unis","Arabie saoudite","Qatar","Russie"], r:2},
+  {q:"Avec quel club Mohamed Salah a-t-il gagné la Ligue des champions 2019 ?", c:["Chelsea","AS Rome","Liverpool","Manchester City"], r:2},
+  {q:"Quel pays a gagné la Coupe du monde 2018 ?", c:["Croatie","France","Belgique","Allemagne"], r:1},
+  {q:"Combien de remplacements une équipe peut-elle faire dans un match officiel, hors prolongation ?", c:["3","4","5","6"], r:2},
+  {q:"Quel pays a remporté l'Euro 2016 ?", c:["France","Portugal","Allemagne","Espagne"], r:1},
+  {q:"Dans quel pays se trouve le club de l'Ajax ?", c:["Belgique","Pays-Bas","Allemagne","Danemark"], r:1}
+ ]},
+ {id:"anime-seigneur", niveau:"seigneur", titre:"Anime : épreuve du Seigneur", cat:"Anime", couleur:"#7e22ce", desc:"10 secondes par question. Seuls les vrais survivent.", questions:[
+  {q:"Dans One Piece, quel est le vrai nom de Barbe Blanche ?", c:["Marshall D. Teach","Edward Newgate","Charlotte Linlin","Gol D. Roger"], r:1},
+  {q:"Dans Naruto, qui est le Quatrième Hokage ?", c:["Hiruzen Sarutobi","Tobirama Senju","Minato Namikaze","Tsunade"], r:2},
+  {q:"Dans Dragon Ball, comment s'appelle le père de Goku ?", c:["Raditz","Bardock","Paragus","Nappa"], r:1},
+  {q:"Dans Fullmetal Alchemist, quel est le titre de Roy Mustang ?", c:["L'Alchimiste d'acier","L'Alchimiste de flamme","L'Alchimiste écarlate","L'Alchimiste de glace"], r:1},
+  {q:"Dans Death Note, quel est le vrai nom de L ?", c:["L Lawliet","Light Lawliet","Nate River","Mihael Keehl"], r:0},
+  {q:"Dans L'Attaque des Titans, en plus du Titan Assaillant, quel Titan Eren possède-t-il ?", c:["Le Titan Colossal","Le Titan Cuirassé","Le Titan Originel","Le Titan Bestial"], r:2},
+  {q:"Dans One Piece, comment s'appelle le sabre noir de Mihawk ?", c:["Enma","Shusui","Yoru","Murakumogiri"], r:2},
+  {q:"Dans Hunter x Hunter, qui dirige la Brigade fantôme ?", c:["Hisoka","Chrollo Lucilfer","Feitan","Illumi"], r:1},
+  {q:"Dans Bleach, comment s'appelle le zanpakutō d'Ichigo ?", c:["Senbonzakura","Hyōrinmaru","Zangetsu","Zabimaru"], r:2},
+  {q:"Dans Neon Genesis Evangelion, qui pilote l'EVA-01 ?", c:["Asuka Langley","Rei Ayanami","Shinji Ikari","Toji Suzuhara"], r:2}
+ ]},
+ {id:"foot-seigneur", niveau:"seigneur", titre:"Football : épreuve du Seigneur", cat:"Football", couleur:"#166534", desc:"L'histoire du foot, des origines à nos jours.", questions:[
+  {q:"Quel pays a remporté la toute première Coupe du monde, en 1930 ?", c:["Brésil","Argentine","Italie","Uruguay"], r:3},
+  {q:"Qui a marqué le « but du siècle » contre l'Angleterre en 1986 ?", c:["Pelé","Diego Maradona","Michel Platini","Zico"], r:1},
+  {q:"Qui a remporté le tout premier Ballon d'Or, en 1956 ?", c:["Alfredo Di Stéfano","Stanley Matthews","Raymond Kopa","Ferenc Puskás"], r:1},
+  {q:"Quel pays a remporté la première CAN, en 1957 ?", c:["Ghana","Éthiopie","Égypte","Soudan"], r:2},
+  {q:"Quel club a remporté le plus de Ligues des champions de la CAF ?", c:["Al Ahly","TP Mazembe","Espérance de Tunis","Zamalek"], r:0},
+  {q:"Qui détient le record de buts en une seule Coupe du monde (13 buts) ?", c:["Gerd Müller","Just Fontaine","Ronaldo","Eusébio"], r:1},
+  {q:"Quel est le seul gardien à avoir gagné le Ballon d'Or ?", c:["Gianluigi Buffon","Manuel Neuer","Lev Yachine","Dino Zoff"], r:2},
+  {q:"Quel pays a perdu la finale de la Coupe du monde 2010 ?", c:["Allemagne","Pays-Bas","Uruguay","Espagne"], r:1},
+  {q:"À quel âge Roger Milla est-il devenu le plus vieux buteur de l'histoire de la Coupe du monde, en 1994 ?", c:["38 ans","40 ans","42 ans","44 ans"], r:2},
+  {q:"Quelle équipe a battu le Brésil 7-1 en demi-finale de la Coupe du monde 2014 ?", c:["Argentine","Pays-Bas","Allemagne","Espagne"], r:2}
+ ]},
+ {id:"culture-seigneur", niveau:"seigneur", titre:"Culture : épreuve du Seigneur", cat:"Culture", couleur:"#4338ca", desc:"Histoire, sciences, littérature : le boss final.", questions:[
+  {q:"Quel est le plus petit pays du monde ?", c:["Monaco","Saint-Marin","Vatican","Nauru"], r:2},
+  {q:"Quelle langue compte le plus de locuteurs natifs au monde ?", c:["Anglais","Espagnol","Hindi","Chinois mandarin"], r:3},
+  {q:"Qui a écrit « L'Aventure ambiguë » ?", c:["Léopold Sédar Senghor","Cheikh Hamidou Kane","Ousmane Sembène","Camara Laye"], r:1},
+  {q:"Quel est l'élément chimique le plus abondant dans l'univers ?", c:["Oxygène","Hélium","Carbone","Hydrogène"], r:3},
+  {q:"En quelle année le mur de Berlin est-il tombé ?", c:["1985","1989","1991","1993"], r:1},
+  {q:"Quel est le plus long fleuve d'Asie ?", c:["Gange","Mékong","Yangtsé","Fleuve Jaune"], r:2},
+  {q:"Qui a peint « Guernica » ?", c:["Salvador Dalí","Pablo Picasso","Joan Miró","Henri Matisse"], r:1},
+  {q:"Combien de cœurs possède une pieuvre ?", c:["1","2","3","4"], r:2},
+  {q:"Quelle est la capitale du Kazakhstan ?", c:["Almaty","Astana","Tachkent","Bichkek"], r:1},
+  {q:"Qui a été le premier être humain à voyager dans l'espace ?", c:["Neil Armstrong","Youri Gagarine","Alan Shepard","Valentina Terechkova"], r:1}
+ ]},
+ {id:"anime-emojis", niveau:"moyen", special:true, format:"emoji", titre:"Devine l'anime en emojis", cat:"Anime", couleur:"#f43f5e", desc:"Quelques emojis, un anime. À toi de trouver.", questions:[
+  {emoji:"👒🏴‍☠️🍖", q:"Quel anime se cache derrière ces emojis ?", c:["Naruto","One Piece","Bleach","Fairy Tail"], r:1},
+  {emoji:"🍥🦊🍜", q:"Quel anime se cache derrière ces emojis ?", c:["Naruto","Pokémon","Inuyasha","Inazuma Eleven"], r:0},
+  {emoji:"📓✍️🍎💀", q:"Quel anime se cache derrière ces emojis ?", c:["Bleach","Tokyo Ghoul","Death Note","Soul Eater"], r:2},
+  {emoji:"🧱😱🗡️🧍", q:"Quel anime se cache derrière ces emojis ?", c:["L'Attaque des Titans","Vinland Saga","Berserk","Kingdom"], r:0},
+  {emoji:"🐉🔮⭐7️⃣", q:"Quel anime se cache derrière ces emojis ?", c:["Fairy Tail","Dragon Ball","Yu-Gi-Oh!","Digimon"], r:1},
+  {emoji:"👹🗡️🌸👧📦", q:"Quel anime se cache derrière ces emojis ?", c:["Inuyasha","Jujutsu Kaisen","Demon Slayer","Blue Exorcist"], r:2},
+  {emoji:"⚡🐭🔴⚪", q:"Quel anime se cache derrière ces emojis ?", c:["Digimon","Pokémon","Beyblade","Yo-kai Watch"], r:1},
+  {emoji:"🦸🏫💥🥦", q:"Quel anime se cache derrière ces emojis ?", c:["One Punch Man","Mob Psycho 100","My Hero Academia","Black Clover"], r:2},
+  {emoji:"🍓☠️⚔️👻", q:"Quel anime se cache derrière ces emojis ? (indice : le prénom du héros veut dire fraise)", c:["Bleach","Soul Eater","Black Clover","Chainsaw Man"], r:0},
+  {emoji:"👊🦲😐", q:"Quel anime se cache derrière ces emojis ?", c:["Mob Psycho 100","One Punch Man","Dragon Ball","Baki"], r:1}
+ ]},
+ {id:"qui-suis-je", niveau:"facile", special:true, format:"devinette", titre:"Qui suis-je ? Personnages d'anime", cat:"Anime", couleur:"#8b5cf6", desc:"Des indices, un personnage. Le devineras-tu ?", questions:[
+  {q:"J'ai un chapeau de paille, mon corps est élastique et je veux devenir roi des pirates. Qui suis-je ?", c:["Luffy","Ace","Shanks","Usopp"], r:0},
+  {q:"Je me bats avec trois sabres et je me perds tout le temps. Qui suis-je ?", c:["Sanji","Zoro","Mihawk","Brook"], r:1},
+  {q:"Je rêve de devenir Hokage et j'adore les ramen d'Ichiraku. Qui suis-je ?", c:["Sasuke","Kakashi","Naruto","Rock Lee"], r:2},
+  {q:"Je suis un Saiyan envoyé sur Terre bébé, j'adore manger et me battre. Qui suis-je ?", c:["Vegeta","Gohan","Goku","Broly"], r:2},
+  {q:"Je suis un détective génial, je mange des sucreries et je m'assois accroupi. Qui suis-je ?", c:["L","Light","Near","Conan"], r:0},
+  {q:"Je suis le soldat le plus fort de l'humanité et je suis obsédé par la propreté. Qui suis-je ?", c:["Erwin","Livaï (Levi)","Reiner","Hange"], r:1},
+  {q:"Je porte un bambou dans la bouche et mon frère me transporte dans une boîte. Qui suis-je ?", c:["Kanao","Shinobu","Nezuko","Mitsuri"], r:2},
+  {q:"Je bats tous mes ennemis d'un seul coup de poing, et ça m'ennuie. Qui suis-je ?", c:["Genos","Saitama","King","Garou"], r:1},
+  {q:"Je suis un shinigami qui adore les pommes. Qui suis-je ?", c:["Ryuk","Rem","Ichigo","Rukia"], r:0},
+  {q:"Je suis né sans Alter et j'ai hérité du One For All. Qui suis-je ?", c:["Bakugo","Todoroki","All Might","Izuku Midoriya"], r:3}
+ ]}
+];
+
+/* ============ MOTEUR DU SITE ============ */
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const NIVEAUX = {
+  facile:   {nom:"Facile",            temps:25, base:100, info:"25 s par question"},
+  moyen:    {nom:"Moyen",             temps:20, base:150, info:"20 s par question"},
+  difficile:{nom:"Difficile",         temps:15, base:200, info:"15 s par question"},
+  seigneur: {nom:"Seigneur des quiz", temps:10, base:300, info:"10 s, points x3"}
+};
+const lvlOf = q => NIVEAUX[q.niveau] ? q.niveau : "moyen";
+let TIME = 20, lvlSel = "tous", search = "";
+let party = null, poll = null;
+let cat = "Tous", cur = null, idx = 0, good = 0, pts = 0, left = TIME, timer = null, locked = false, order = [];
+
+function best(id){ return store.get("dq-best-" + id); }
+function initials(t){ return t.split(/[\s:]+/).filter(w => w.length > 2).slice(0,2).map(w => w[0]).join("").toUpperCase(); }
+
+function renderCats(){
+  $("#lvls").innerHTML = [["tous","Tous","les niveaux"], ...Object.entries(NIVEAUX).map(([k,v]) => [k, v.nom, v.info])].map(([k,n,i]) => `<button type="button" data-l="${k}" class="${k===lvlSel?"on":""}" aria-pressed="${k===lvlSel}"><b>${esc(n)}</b>${esc(i)}</button>`).join("");
+  const cats = ["Tous", ...new Set(QUIZ.map(q => q.cat))];
+  $("#cats").innerHTML = cats.map(c => `<button type="button" data-c="${esc(c)}" class="${c===cat?"on":""}">${esc(c)}</button>`).join("");
+}
+function unlocked(){ return Date.now() < +(store.get("dq-unlock") || 0); }
+function renderSugg(matches){
+  let list, label;
+  if(matches){ list = matches.slice(0,6); label = list.length ? "Résultats :" : ""; }
+  else{
+    const notPlayed = QUIZ.filter(q => !best(q.id)), pool = notPlayed.length ? notPlayed : QUIZ.slice();
+    const seed = new Date().getDate();
+    list = pool.map((q,i) => [q, (i * 7 + seed) % pool.length]).sort((a,b) => a[1] - b[1]).map(x => x[0]).slice(0,5);
+    label = notPlayed.length ? "Suggestions pour toi :" : "À rejouer :";
+  }
+  $("#sugg").innerHTML = (label ? `<span>${label}</span>` : "") + list.map(q => `<button type="button" data-id="${esc(q.id)}">${esc(q.titre)}</button>`).join("");
+}
+function renderGrid(){
+  if(cat !== "Tous" && !QUIZ.some(q => q.cat === cat)) cat = "Tous";
+  const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const words = norm(search).split(/\s+/).filter(Boolean);
+  const list = QUIZ.filter(q => (cat==="Tous" || q.cat===cat) && (lvlSel==="tous" || lvlOf(q)===lvlSel) && words.every(w => norm(q.titre + " " + q.cat + " " + q.desc + " " + NIVEAUX[lvlOf(q)].nom + " " + q.questions.map(x => x.q).join(" ")).includes(w)));
+  renderSugg(words.length ? list : null);
+  $("#grid").innerHTML = list.map(q => {
+    const b = best(q.id);
+    return `<button type="button" class="qc" data-id="${esc(q.id)}">
+      <span class="ic" style="background:${esc(q.couleur)}">${esc(initials(q.titre))}</span>
+      <h3>${esc(q.titre)}</h3><p>${esc(q.desc)}</p>
+      <span class="meta"><span class="lvl ${lvlOf(q)}">${esc(NIVEAUX[lvlOf(q)].nom)}</span><span class="tag free">${esc(q.cat)}</span>${q.special ? `<span class="tag sp">${unlocked() ? "Spécial, débloqué" : "Spécial, 3 pubs"}</span>` : ""}${q.questions.length} questions${b?`<span class="best">Record : ${esc(b)}/${q.questions.length}</span>`:""}</span>
+    </button>`;
+  }).join("") || `<p class="empty">Aucun quiz ne correspond. Essaie un autre mot ou un autre niveau.</p>`;
+}
+function renderPub(el, i){
+  if(el.children.length){ el.classList.add("reg"); return; }  /* code de régie collé : on n'y touche pas */
+  const p = CONFIG.pubs[i % CONFIG.pubs.length];
+  el.innerHTML = `<div class="t"><span class="lbl">Publicité</span><b>${esc(p.titre)}</b><span>${esc(p.texte)}</span></div><a class="cta ghost" href="${esc(p.lien)}" target="_blank" rel="noopener">${esc(p.bouton)}</a>`;
+}
+
+function show(mode){ document.body.className = mode; window.scrollTo(0,0); }
+function goHome(){ clearInterval(timer); clearInterval(poll); party = null; show(""); if(location.hash) history.replaceState(null,"",location.pathname); renderGrid(); }
+
+function shuffle(n){ const a = [...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function start(id, ord){
+  const q = QUIZ.find(x => x.id === id); if(!q) return goHome();
+  if(!ord) { clearInterval(poll); party = null; }
+  if(q.special && !unlocked()){ openGate(() => start(id, ord)); return; }
+  cur = q; idx = 0; good = 0; pts = 0; TIME = NIVEAUX[lvlOf(q)].temps;
+  order = ord && ord.length === q.questions.length ? ord : shuffle(q.questions.length);
+  $("#p-title").textContent = party ? `${q.titre} · partie ${party.code}` : q.titre;
+  try{ history.replaceState(null,"","#" + (party ? "partie-" + party.code : q.id)); }catch(e){}
+  show("playing"); ask();
+}
+function ask(){
+  const item = cur.questions[order[idx]];
+  locked = false; left = TIME;
+  $("#p-n").textContent = `Question ${idx+1} sur ${order.length}`;
+  $("#p-count").textContent = `${good} bonne${good>1?"s":""} réponse${good>1?"s":""} · ${pts} points`;
+  $("#p-bar").style.width = (idx/order.length*100) + "%";
+  $("#p-q").textContent = item.q;
+  const md = $("#p-media"); md.innerHTML = "";
+  if(item.emoji){ md.innerHTML = `<div class="emo" aria-label="Emojis">${esc(item.emoji)}</div>`; }
+  else if(item.img && /^(https:\/\/|media\/)/.test(item.img)){ const im = new Image(); im.alt = "Image de la question"; im.src = item.img; md.appendChild(im); }
+  else if(item.audio && /^(https:\/\/|media\/)/.test(item.audio)){ const au = document.createElement("audio"); au.controls = true; au.preload = "auto"; au.src = item.audio; md.appendChild(au); au.play().catch(() => {}); }
+  md.hidden = !md.children.length;
+  $("#p-opts").innerHTML = item.c.map((c,i) => `<button type="button" class="opt" data-i="${i}"><span class="k">${"ABCD"[i]}</span><span>${esc(c)}</span></button>`).join("");
+  $("#p-feed").textContent = ""; $("#p-next").hidden = true;
+  left = TIME + (item.audio ? 10 : 0); tick(); clearInterval(timer); timer = setInterval(() => { left--; tick(); if(left <= 0) answer(-1); }, 1000);
+}
+function tick(){
+  $("#p-time").textContent = Math.max(left,0);
+  const c = $("#ring-c"); c.style.strokeDashoffset = 163.4 * (1 - Math.min(1, Math.max(left,0)/TIME));
+  c.style.stroke = left <= 5 ? "#ef4444" : "#22d3ee";
+}
+function answer(i){
+  if(locked) return; locked = true; clearInterval(timer);
+  const au = document.querySelector("#p-media audio"); if(au) au.pause();
+  const item = cur.questions[order[idx]];
+  const btns = [...document.querySelectorAll(".opt")];
+  btns.forEach(b => b.disabled = true);
+  btns[item.r].classList.add("good");
+  if(i === item.r){ good++; const p = NIVEAUX[lvlOf(cur)].base + Math.min(left, TIME)*10; pts += p; $("#p-feed").innerHTML = `<b>Bonne réponse !</b> +${p} points`; }
+  else{
+    if(i >= 0) btns[i].classList.add("bad");
+    $("#p-feed").innerHTML = `${i<0?"Temps écoulé.":"Raté."} La bonne réponse était <b>${esc(item.c[item.r])}</b>.`;
+  }
+  $("#p-next").textContent = idx+1 < order.length ? "Question suivante" : "Voir mon score";
+  $("#p-next").hidden = false; $("#p-next").focus({preventScroll:true});
+}
+function next(){ idx++; if(idx < order.length) ask(); else finish(); }
+
+function verdict(n,t){ const r=n/t; if(r===1 && cur && lvlOf(cur)==="seigneur") return "Tu es un vrai Seigneur des quiz !"; return r===1?"Parfait, champion !":r>=.8?"Excellent !":r>=.6?"Bien joué !":r>=.4?"Pas mal, tu peux mieux faire":"Il faut réviser !"; }
+function shareText(){
+  if(party) return `J'ai eu ${good}/${order.length} (${pts} points) dans la partie Dream Quiz « ${cur.titre} » 🔥 Code : ${party.code}. Viens me battre : ${CONFIG.siteUrl}/#partie-${party.code}`;
+  return `J'ai eu ${good}/${order.length} (${pts} points) au quiz « ${cur.titre} » sur Dream Quiz 🔥 Tu fais mieux ? ${CONFIG.siteUrl}/#${cur.id}`; }
+function finish(){
+  const t = order.length, b = +(best(cur.id) || 0);
+  if(good > b) store.set("dq-best-" + cur.id, good);
+  $("#r-score").innerHTML = `${good}<small>/${t}</small>`;
+  $("#r-title").textContent = verdict(good,t);
+  $("#r-quiz").textContent = `${cur.titre} · ${NIVEAUX[lvlOf(cur)].nom}`;
+  $("#r-pts").textContent = `${pts} points` + (good > b && b ? " · nouveau record !" : "");
+  $("#r-wa").href = "https://wa.me/?text=" + encodeURIComponent(shareText());
+  $("#r-copy").textContent = "Copier mon score";
+  $("#r-again").hidden = !!party;
+  $("#r-wa").textContent = party ? "Inviter d'autres joueurs sur WhatsApp" : "Défier mes amis sur WhatsApp";
+  $("#r-board").hidden = !party;
+  show("result");
+  if(party) submitScore();
+}
+
+/* ============ DÉBLOCAGE DES QUIZ SPÉCIAUX PAR PUBS ============
+   Pour l'instant, les "pubs" sont tes pubs maison (CONFIG.pubs), affichées 5 secondes chacune.
+   Quand tu auras une régie de pubs récompensées, définis window.dreamPubRecompensee = (fini) => { ...montre la pub..., puis appelle fini(true) }
+   et le site l'utilisera à la place des pubs maison. */
+let gateStep = 0, gateDone = null, gateTimer = null;
+function openGate(done){
+  gateStep = 0; gateDone = done; $("#gmodal").classList.add("on"); gateShow();
+}
+function closeGate(){ clearInterval(gateTimer); $("#gmodal").classList.remove("on"); gateDone = null; }
+function gateShow(){
+  const n = CONFIG.pubsPourDebloquer;
+  $("#g-dots").innerHTML = Array.from({length:n}, (_,i) => `<i class="${i < gateStep ? "on" : ""}"></i>`).join("");
+  if(typeof window.dreamPubRecompensee === "function"){
+    $("#g-ad").innerHTML = `<span>Publicité ${gateStep+1} sur ${n}</span><b>La pub va s'ouvrir.</b>`;
+    $("#g-next").disabled = true; $("#g-next").textContent = "Pub en cours…";
+    try{ window.dreamPubRecompensee(ok => { if(ok) gateAdvance(); else { $("#g-next").disabled = false; $("#g-next").textContent = "Réessayer"; } }); }catch(e){ $("#g-next").disabled = false; $("#g-next").textContent = "Réessayer"; }
+    return;
+  }
+  const p = CONFIG.pubs[gateStep % CONFIG.pubs.length];
+  $("#g-ad").innerHTML = `<span>Publicité ${gateStep+1} sur ${n}</span><b>${esc(p.titre)}</b><span>${esc(p.texte)}</span><div style="margin-top:10px"><a class="cta ghost" href="${esc(p.lien)}" target="_blank" rel="noopener">${esc(p.bouton)}</a></div>`;
+  let t = 5; $("#g-next").disabled = true; $("#g-next").textContent = `Patiente ${t} s`;
+  clearInterval(gateTimer);
+  gateTimer = setInterval(() => { t--; if(t > 0){ $("#g-next").textContent = `Patiente ${t} s`; return; } clearInterval(gateTimer); $("#g-next").disabled = false; $("#g-next").textContent = gateStep + 1 < n ? "Pub suivante" : "Débloquer les quiz spéciaux"; }, 1000);
+}
+function gateAdvance(){
+  gateStep++;
+  if(gateStep < CONFIG.pubsPourDebloquer) return gateShow();
+  store.set("dq-unlock", String(Date.now() + CONFIG.dureeDeblocageHeures * 36e5));
+  const d = gateDone; closeGate(); renderGrid(); if(d) d();
+}
+
+/* ============ PARTIES ENTRE AMIS (Firebase Realtime Database, gratuit) ============ */
+const DB = (CONFIG.firebaseUrl || "").replace(/\/+$/,"");
+async function dbGet(p){ const r = await fetch(`${DB}/${p}.json`); if(!r.ok){ const e = new Error("http " + r.status); e.status = r.status; throw e; } return r.json(); }
+async function dbPut(p,v){ const r = await fetch(`${DB}/${p}.json`, {method:"PUT", body:JSON.stringify(v)}); if(!r.ok){ const e = new Error("http " + r.status); e.status = r.status; throw e; } return r.json(); }
+function pid(){ let id = store.get("dq-pid"); if(!id){ id = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36).padStart(2,"0")).join("").slice(0,16); store.set("dq-pid", id); } return id; }
+function newCode(){ const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; return Array.from(crypto.getRandomValues(new Uint8Array(6)), b => A[b % A.length]).join(""); }
+function cleanName(v){ return v.trim().replace(/\s+/g," ").slice(0,20); }
+function pmsg(t, ok){ const m = $("#pm-msg"); m.textContent = t || ""; m.className = "msg" + (t ? (ok ? " ok" : " ko") : ""); }
+function pview(v){ ["create","done","join"].forEach(x => $("#pv-" + x).hidden = x !== v); }
+function openParty(v){
+  pview(v); pmsg(""); $("#pmodal").classList.add("on");
+  const nm = store.get("dq-name") || ""; $("#pc-name").value = nm; $("#pj-name").value = nm;
+  if(v === "create"){
+    $("#pc-quiz").innerHTML = QUIZ.map(q => `<option value="${esc(q.id)}">${esc(q.titre)} (${esc(NIVEAUX[lvlOf(q)].nom)})</option>`).join("");
+  }
+  if(!DB) pmsg("Le mode partie s'active quand le site est relié à sa base Firebase gratuite (voir le guide).");
+  setTimeout(() => (v === "create" ? $("#pc-name") : ($("#pj-code").value ? $("#pj-name") : $("#pj-code"))).focus(), 50);
+}
+function closeParty(){ $("#pmodal").classList.remove("on"); }
+function netErr(e){ return e && e.status === 401 ? "Accès refusé par la base. Vérifie les règles Firebase (voir le guide)." : "Connexion impossible. Vérifie ta connexion internet et réessaie."; }
+function inviteText(){ return `🎮 Partie Dream Quiz « ${QUIZ.find(q => q.id === party.quiz).titre} » créée par ${party.host}. Code : ${party.code}. Rejoins et bats mon score : ${CONFIG.siteUrl}/#partie-${party.code}`; }
+
+async function createParty(){
+  const name = cleanName($("#pc-name").value), quiz = $("#pc-quiz").value;
+  if(!DB) return pmsg("Le mode partie s'active quand le site est relié à sa base Firebase gratuite (voir le guide).");
+  if(name.length < 2) return pmsg("Choisis un pseudo d'au moins 2 caractères.");
+  const q = QUIZ.find(x => x.id === quiz); if(!q) return pmsg("Choisis un quiz.");
+  store.set("dq-name", name); $("#pc-go").disabled = true; pmsg("Création de la partie…", true);
+  try{
+    for(let i = 0; i < 5; i++){
+      const code = newCode(), data = {quiz, host:name, order:shuffle(q.questions.length), created:{".sv":"timestamp"}};
+      try{ await dbPut(`parties/${code}`, data); party = {code, quiz, host:name, order:data.order}; break; }
+      catch(e){ if(e.status !== 401 || i === 4) throw e; }
+    }
+    $("#pd-code").textContent = party.code;
+    $("#pd-wa").href = "https://wa.me/?text=" + encodeURIComponent(inviteText());
+    $("#pd-copy").textContent = "Copier l'invitation";
+    pview("done"); pmsg("");
+  }catch(e){ pmsg(netErr(e)); }
+  $("#pc-go").disabled = false;
+}
+/* ============ QUIZ AJOUTÉS DEPUIS L'ADMIN (lus dans Firebase) ============ */
+const COLORS = ["#7c3aed","#ec4899","#22c55e","#f59e0b","#0ea5e9","#ef4444"];
+function okQuiz(q){ return q && typeof q.titre === "string" && Array.isArray(q.questions) && q.questions.length >= 5 && q.questions.every(x => x && typeof x.q === "string" && Array.isArray(x.c) && x.c.length === 4 && [0,1,2,3].includes(x.r)); }
+function addExtra(id, q){
+  if(!okQuiz(q) || QUIZ.some(x => x.id === id)) return;
+  QUIZ.push({id, extra:true, niveau:NIVEAUX[q.niveau] ? q.niveau : "moyen", special:!!q.special, format:String(q.format || "texte"), titre:String(q.titre), cat:String(q.cat || "Divers"), desc:String(q.desc || ""), couleur:/^#[0-9a-f]{6}$/i.test(q.couleur || "") ? q.couleur : "#7c3aed", questions:q.questions.map(x => { const o = {q:String(x.q), c:x.c.map(String), r:x.r}; if(x.emoji) o.emoji = String(x.emoji); if(x.img) o.img = String(x.img); if(x.audio) o.audio = String(x.audio); return o; })});
+}
+const extraReady = (async () => {
+  if(!DB) return;
+  try{ const all = await dbGet("quizzes") || {}; Object.entries(all).forEach(([id,q]) => addExtra(id, q)); renderCats(); renderGrid(); }catch(e){}
+})();
+
+async function joinParty(){
+  await extraReady;
+  const code = $("#pj-code").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,""), name = cleanName($("#pj-name").value);
+  if(!DB) return pmsg("Le mode partie s'active quand le site est relié à sa base Firebase gratuite (voir le guide).");
+  if(code.length !== 6) return pmsg("Le code fait 6 caractères.");
+  if(name.length < 2) return pmsg("Choisis un pseudo d'au moins 2 caractères.");
+  store.set("dq-name", name); $("#pj-go").disabled = true; pmsg("Recherche de la partie…", true);
+  try{
+    const p = await dbGet(`parties/${code}`);
+    const q = p && QUIZ.find(x => x.id === p.quiz);
+    if(!p || !q) pmsg("Aucune partie avec ce code. Vérifie les lettres.");
+    else if(typeof p.created === "number" && Date.now() - p.created > CONFIG.dureePartieJours * 864e5) pmsg("Cette partie est terminée. Crée une nouvelle partie !");
+    else{
+      party = {code, quiz:p.quiz, host:String(p.host || ""), order:Array.isArray(p.order) ? p.order.map(Number) : null};
+      const mine = p.players && p.players[pid()];
+      closeParty();
+      if(mine) showPlayed(q, mine); else start(q.id, party.order || shuffle(q.questions.length));
+    }
+  }catch(e){ pmsg(netErr(e)); }
+  $("#pj-go").disabled = false;
+}
+function showPlayed(q, mine){
+  cur = q; order = q.questions; good = +mine.good || 0; pts = +mine.pts || 0;
+  $("#r-score").innerHTML = `${good}<small>/${q.questions.length}</small>`;
+  $("#r-title").textContent = "Tu as déjà joué cette partie";
+  $("#r-quiz").textContent = q.titre; $("#r-pts").textContent = `${pts} points`;
+  $("#r-wa").href = "https://wa.me/?text=" + encodeURIComponent(shareText());
+  $("#r-again").hidden = true; $("#r-board").hidden = false;
+  $("#r-wa").textContent = "Inviter d'autres joueurs sur WhatsApp";
+  try{ history.replaceState(null,"","#partie-" + party.code); }catch(e){}
+  show("result"); loadBoard(); clearInterval(poll); poll = setInterval(loadBoard, 5000);
+}
+async function submitScore(){
+  $("#b-sub").textContent = "Envoi de ton score…"; $("#b-list").innerHTML = "";
+  try{ await dbPut(`parties/${party.code}/players/${pid()}`, {name:store.get("dq-name") || "Joueur", good, pts, t:{".sv":"timestamp"}}); }
+  catch(e){ if(e.status !== 401){ $("#b-sub").textContent = "Score non envoyé : connexion impossible. " ; return; } }
+  loadBoard(); clearInterval(poll); poll = setInterval(loadBoard, 5000);
+}
+async function loadBoard(){
+  if(!party || document.body.className !== "result"){ clearInterval(poll); return; }
+  try{
+    const pl = await dbGet(`parties/${party.code}/players`) || {}, me = pid();
+    const rows = Object.entries(pl).map(([id,v]) => ({id, name:String(v.name || "?"), good:+v.good || 0, pts:+v.pts || 0, t:+v.t || 0})).sort((a,b) => b.pts - a.pts || a.t - b.t);
+    const rank = rows.findIndex(r => r.id === me) + 1;
+    $("#b-title").textContent = `Classement de la partie ${party.code}`;
+    $("#b-sub").textContent = `${rows.length} joueur${rows.length > 1 ? "s" : ""} · créée par ${party.host}` + (rank ? ` · tu es ${rank === 1 ? "1er" : rank + "e"}` : "") + " · mis à jour en direct";
+    $("#b-list").innerHTML = rows.slice(0,50).map((r,i) => `<li class="${r.id === me ? "me" : ""}"><span class="r">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="sc"><b>${r.pts}</b> pts · ${r.good}/${cur.questions.length}</span></li>`).join("");
+  }catch(e){ $("#b-sub").textContent = "Classement indisponible pour le moment, nouvel essai dans 5 secondes."; }
+}
+
+
+/* ============ ESPACE ADMIN (site/#admin) ============ */
+let adm = null;
+try{ adm = JSON.parse(sessionStorage.getItem("dq-adm") || "null"); if(adm && adm.exp < Date.now()) adm = null; }catch(e){ adm = null; }
+async function aReq(p, method, body){
+  const r = await fetch(`${DB}/${p}.json?auth=${encodeURIComponent(adm ? adm.token : "")}`, {method:method || "GET", body:body === undefined ? undefined : JSON.stringify(body)});
+  if(r.status === 401){ const e = new Error("401"); e.status = 401; throw e; }
+  if(!r.ok) throw new Error("http " + r.status);
+  return r.json();
+}
+function amsg(id, t, ok){ const m = $(id); m.textContent = t || ""; m.className = "msg" + (t ? (ok ? " ok" : " ko") : ""); }
+function sure(btn, fn){
+  if(btn.classList.contains("sure")){ fn(); return; }
+  btn.dataset.l = btn.textContent; btn.classList.add("sure"); btn.textContent = "Confirmer ?";
+  setTimeout(() => { if(btn.isConnected){ btn.classList.remove("sure"); btn.textContent = btn.dataset.l; } }, 3000);
+}
+function showAdmin(){
+  clearInterval(timer); clearInterval(poll); party = null; show("admin");
+  $("#ad-login").hidden = !!adm; $("#ad-panel").hidden = !adm;
+  if(!DB || !CONFIG.firebaseApiKey) amsg("#ad-lmsg", "Relie d'abord le site à Firebase : firebaseUrl et firebaseApiKey dans les réglages (voir le guide).");
+  if(adm) loadDash();
+}
+async function adminLogin(){
+  const email = $("#ad-mail").value.trim(), password = $("#ad-pass").value;
+  if(!DB || !CONFIG.firebaseApiKey) return amsg("#ad-lmsg", "Relie d'abord le site à Firebase : firebaseUrl et firebaseApiKey dans les réglages (voir le guide).");
+  if(!email || !password) return amsg("#ad-lmsg", "Entre ton e-mail et ton mot de passe.");
+  $("#ad-go").disabled = true; amsg("#ad-lmsg", "Connexion…", true);
+  try{
+    const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(CONFIG.firebaseApiKey), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email, password, returnSecureToken:true})});
+    const j = await r.json();
+    if(!r.ok || !j.idToken) amsg("#ad-lmsg", "E-mail ou mot de passe incorrect.");
+    else{
+      adm = {token:j.idToken, uid:j.localId, exp:Date.now() + (+j.expiresIn || 3600) * 1000 - 60000};
+      try{ sessionStorage.setItem("dq-adm", JSON.stringify(adm)); }catch(e){}
+      $("#ad-pass").value = ""; amsg("#ad-lmsg", "");
+      showAdmin();
+    }
+  }catch(e){ amsg("#ad-lmsg", "Connexion impossible. Vérifie ta connexion internet."); }
+  $("#ad-go").disabled = false;
+}
+function adminOut(){ adm = null; try{ sessionStorage.removeItem("dq-adm"); }catch(e){} showAdmin(); }
+function adminFail(e){
+  if(e && e.status === 401){ adm = null; try{ sessionStorage.removeItem("dq-adm"); }catch(x){} showAdmin(); amsg("#ad-lmsg", "Session expirée, ou ce compte n'est pas l'admin inscrit dans les règles Firebase. Reconnecte-toi."); return; }
+  $("#ad-kpis").innerHTML = `<div><b>!</b><span>Données indisponibles, réessaie.</span></div>`;
+}
+let adParties = {};
+async function loadDash(){
+  if(adm && adm.exp < Date.now()) return adminFail({status:401});
+  try{ adParties = await aReq("parties") || {}; }catch(e){ return adminFail(e); }
+  const list = Object.entries(adParties).map(([code,p]) => ({code, quiz:p.quiz, host:String(p.host || "?"), created:+p.created || 0, players:p.players || {}}));
+  const nPl = list.reduce((n,p) => n + Object.keys(p.players).length, 0), week = list.filter(p => Date.now() - p.created < 7*864e5).length;
+  const extras = QUIZ.filter(q => q.extra);
+  $("#ad-kpis").innerHTML = [[list.length,"parties créées"],[nPl,"scores en partie"],[week,"parties ces 7 jours"],[QUIZ.length,"quiz en ligne"]].map(([n,l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("");
+  const byQuiz = {};
+  list.forEach(p => byQuiz[p.quiz] = (byQuiz[p.quiz] || 0) + Object.keys(p.players).length);
+  const top = Object.entries(byQuiz).sort((a,b) => b[1] - a[1]).slice(0,5);
+  $("#ad-top").innerHTML = top.length ? top.map(([id,n]) => `<li><span class="g">${esc((QUIZ.find(q => q.id === id) || {titre:id}).titre)}</span><span>${n} joueur${n > 1 ? "s" : ""}</span></li>`).join("") : `<li><span class="g" style="color:var(--mut)">Aucune partie jouée pour l'instant.</span></li>`;
+  list.sort((a,b) => b.created - a.created);
+  $("#ad-parties").innerHTML = list.length ? list.slice(0,40).map(p => {
+    const n = Object.keys(p.players).length, d = p.created ? new Date(p.created).toLocaleDateString("fr-FR", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "";
+    return `<li data-code="${esc(p.code)}"><span class="g"><b>${esc(p.code)}</b> · ${esc((QUIZ.find(q => q.id === p.quiz) || {titre:p.quiz}).titre)}<small>par ${esc(p.host)} · ${esc(d)} · ${n} joueur${n > 1 ? "s" : ""}</small></span><button class="mini" type="button" data-act="see">Joueurs</button><button class="mini danger" type="button" data-act="delp">Supprimer</button><div class="pl" style="flex-basis:100%" hidden></div></li>`;
+  }).join("") : `<li><span class="g" style="color:var(--mut)">Aucune partie pour l'instant. Crée la première et partage-la !</span></li>`;
+  $("#ad-quizzes").innerHTML = extras.length ? extras.map(q => `<li data-id="${esc(q.id)}"><span class="g">${esc(q.titre)}<small>${esc(q.cat)} · ${esc(NIVEAUX[lvlOf(q)].nom)}${q.special ? " · spécial" : ""} · ${q.questions.length} questions</small></span><button class="mini danger" type="button" data-act="delq">Supprimer</button></li>`).join("") : `<li><span class="g" style="color:var(--mut)">Aucun pour l'instant. Utilise le formulaire ci-dessous.</span></li>`;
+  $("#nq-cats").innerHTML = [...new Set(QUIZ.map(q => q.cat))].map(c => `<option value="${esc(c)}">`).join("");
+  if(!$("#nq-qs").children.length) for(let i = 0; i < 10; i++) addQBlock();
+}
+function renderPlayers(li){
+  const p = adParties[li.dataset.code] || {}, box = li.querySelector(".pl");
+  const rows = Object.entries(p.players || {}).map(([id,v]) => ({id, name:String(v.name || "?"), pts:+v.pts || 0, good:+v.good || 0})).sort((a,b) => b.pts - a.pts);
+  box.innerHTML = rows.length ? `<ul class="alist">${rows.map((r,i) => `<li data-pid="${esc(r.id)}"><span class="g">${i+1}. ${esc(r.name)}<small>${r.pts} pts · ${r.good} bonnes réponses</small></span><button class="mini danger" type="button" data-act="delpl">Retirer</button></li>`).join("")}</ul>` : `<p style="color:var(--mut);margin:6px 0">Personne n'a encore joué.</p>`;
+}
+async function adminClick(e){
+  const b = e.target.closest("button[data-act]"); if(!b) return;
+  const li = b.closest("li[data-code]"), act = b.dataset.act;
+  try{
+    if(act === "see"){ const box = li.querySelector(".pl"); box.hidden = !box.hidden; if(!box.hidden) renderPlayers(li); }
+    if(act === "delp") sure(b, async () => { await aReq(`parties/${li.dataset.code}`, "DELETE"); loadDash(); });
+    if(act === "delpl"){ const pl = b.closest("li[data-pid]"); sure(b, async () => { await aReq(`parties/${li.dataset.code}/players/${pl.dataset.pid}`, "DELETE"); delete adParties[li.dataset.code].players[pl.dataset.pid]; renderPlayers(li); }); }
+    if(act === "delq"){ const id = b.closest("li[data-id]").dataset.id; sure(b, async () => { await aReq(`quizzes/${id}`, "DELETE"); const i = QUIZ.findIndex(q => q.id === id); if(i >= 0) QUIZ.splice(i,1); renderCats(); renderGrid(); loadDash(); }); }
+  }catch(err){ adminFail(err); }
+}
+function addQBlock(){
+  const box = $("#nq-qs"), i = box.children.length;
+  if(i >= 20) return;
+  const d = document.createElement("div"); d.className = "qedit";
+  d.innerHTML = `<label for="nq-q${i}">Question ${i+1}</label><input id="nq-q${i}" class="qq" maxlength="160"><input class="qm" maxlength="300" style="margin-top:6px" hidden>` + [0,1,2,3].map(k => `<div class="ch"><input type="radio" name="nq-r${i}" value="${k}" aria-label="Bonne réponse ${"ABCD"[k]}"><input class="qc${k}" maxlength="80" placeholder="Réponse ${"ABCD"[k]}"></div>`).join("");
+  box.appendChild(d); fmtFields();
+}
+function fmtFields(){
+  const f = $("#nq-fmt").value, ph = {emoji:"Emojis, ex. 👒🏴‍☠️🍖", image:"Image : media/nom.jpg ou lien https", audio:"Son : media/nom.mp3 ou lien https"}[f];
+  document.querySelectorAll("#nq-qs .qm").forEach(m => { m.hidden = !ph; if(ph) m.placeholder = ph; });
+  $("#nq-warn").hidden = !(f === "image" || f === "audio");
+}
+async function saveQuiz(){
+  const titre = $("#nq-title").value.trim(), cat = $("#nq-cat").value.trim() || "Divers", desc = $("#nq-desc").value.trim();
+  if(titre.length < 3) return amsg("#nq-msg", "Donne un titre au quiz.");
+  const questions = [];
+  for(const [i,d] of [...$("#nq-qs").children].entries()){
+    const q = d.querySelector(".qq").value.trim(), c = [0,1,2,3].map(k => d.querySelector(".qc" + k).value.trim()), r = d.querySelector("input[type=radio]:checked"), m = d.querySelector(".qm").value.trim(), fmt = $("#nq-fmt").value;
+    if(!q && c.every(x => !x)) continue;
+    if(!q || c.some(x => !x)) return amsg("#nq-msg", `Question ${i+1} : remplis la question et les 4 réponses.`);
+    if(!r) return amsg("#nq-msg", `Question ${i+1} : coche la bonne réponse.`);
+    if(fmt !== "texte" && !m) return amsg("#nq-msg", `Question ${i+1} : ajoute ${fmt === "emoji" ? "les emojis" : fmt === "image" ? "le lien de l'image" : "le lien du son"}.`);
+    if((fmt === "image" || fmt === "audio") && !/^(https:\/\/|media\/)/.test(m)) return amsg("#nq-msg", `Question ${i+1} : le lien doit commencer par media/ ou https://`);
+    const item = {q, c, r:+r.value}; if(fmt === "emoji") item.emoji = m; if(fmt === "image") item.img = m; if(fmt === "audio") item.audio = m;
+    questions.push(item);
+  }
+  if(questions.length < 5) return amsg("#nq-msg", "Il faut au moins 5 questions complètes.");
+  const id = "q" + Date.now().toString(36), data = {titre, cat, desc, niveau:$("#nq-lvl").value, format:$("#nq-fmt").value, special:$("#nq-sp").checked, couleur:COLORS[QUIZ.length % COLORS.length], questions, created:{".sv":"timestamp"}};
+  $("#nq-save").disabled = true; amsg("#nq-msg", "Publication…", true);
+  try{
+    await aReq(`quizzes/${id}`, "PUT", data);
+    addExtra(id, data); renderCats(); renderGrid();
+    ["#nq-title","#nq-cat","#nq-desc"].forEach(x => $(x).value = ""); $("#nq-sp").checked = false; $("#nq-qs").innerHTML = ""; for(let i = 0; i < 10; i++) addQBlock();
+    amsg("#nq-msg", `Quiz « ${titre} » publié ! Il est déjà visible sur le site.`, true); loadDash();
+  }catch(e){ if(e.status === 401) adminFail(e); else amsg("#nq-msg", "Publication impossible, réessaie."); }
+  $("#nq-save").disabled = false;
+}
+$("#ad-go").addEventListener("click", adminLogin);
+$("#ad-pass").addEventListener("keydown", e => { if(e.key === "Enter") adminLogin(); });
+$("#ad-out").addEventListener("click", adminOut);
+$("#ad-refresh").addEventListener("click", loadDash);
+$("#ad-site").addEventListener("click", e => { e.preventDefault(); goHome(); });
+$("#ad-parties").addEventListener("click", adminClick);
+$("#ad-quizzes").addEventListener("click", adminClick);
+$("#nq-add").addEventListener("click", addQBlock);
+$("#nq-fmt").addEventListener("change", fmtFields);
+$("#nq-save").addEventListener("click", saveQuiz);
+window.addEventListener("hashchange", () => { if(location.hash === "#admin") showAdmin(); });
+
+/* événements */
+$("#cats").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; cat = b.dataset.c; renderCats(); renderGrid(); });
+$("#grid").addEventListener("click", e => { const b = e.target.closest(".qc"); if(b) start(b.dataset.id); });
+$("#p-opts").addEventListener("click", e => { const b = e.target.closest(".opt"); if(b) answer(+b.dataset.i); });
+$("#p-next").addEventListener("click", next);
+$("#random-btn").addEventListener("click", () => { party = null; start(QUIZ[Math.floor(Math.random()*QUIZ.length)].id); });
+$("#create-btn").addEventListener("click", () => openParty("create"));
+$("#g-next").addEventListener("click", () => { if(typeof window.dreamPubRecompensee === "function") gateShow(); else gateAdvance(); });
+$("#g-close").addEventListener("click", closeGate);
+$("#q-search").addEventListener("input", e => { search = e.target.value; renderGrid(); });
+$("#sugg").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if(b) start(b.dataset.id); });
+$("#lvls").addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if(!b) return; lvlSel = b.dataset.l; renderCats(); renderGrid(); });
+$("#hdr-create").addEventListener("click", () => openParty("create"));
+$("#join-btn").addEventListener("click", () => openParty("join"));
+$("#pm-close").addEventListener("click", closeParty);
+$("#pmodal").addEventListener("click", e => { if(e.target.id === "pmodal") closeParty(); });
+$("#pc-go").addEventListener("click", createParty);
+$("#pj-go").addEventListener("click", joinParty);
+$("#pj-name").addEventListener("keydown", e => { if(e.key === "Enter") joinParty(); });
+$("#pd-play").addEventListener("click", () => { closeParty(); start(party.quiz, party.order); });
+$("#pd-copy").addEventListener("click", async () => { try{ await navigator.clipboard.writeText(inviteText()); $("#pd-copy").textContent = "Copié !"; }catch(e){ $("#pd-copy").textContent = "Copie impossible"; } });
+$("#home-link").addEventListener("click", e => { e.preventDefault(); goHome(); });
+$("#r-home").addEventListener("click", goHome);
+$("#r-again").addEventListener("click", () => start(cur.id));
+$("#r-copy").addEventListener("click", async () => { try{ await navigator.clipboard.writeText(shareText()); $("#r-copy").textContent = "Copié !"; }catch(e){ $("#r-copy").textContent = "Copie impossible"; } });
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){ closeParty(); closeGate(); }
+  if(document.body.className === "playing" && !locked && "1234abcdABCD".includes(e.key) && e.key.length===1){ const i = "1234".includes(e.key) ? +e.key-1 : "abcd".indexOf(e.key.toLowerCase()); answer(i); }
+});
+$("#f-wa").href = "https://wa.me/" + CONFIG.whatsapp;
+$("#f-wa").textContent = "+" + CONFIG.whatsapp;
+$("#f-name").textContent = CONFIG.createur;
+
+renderCats(); renderGrid();
+renderPub($("#pub-top"), 0); renderPub($("#pub-home"), 1); renderPub($("#pub-result"), 0);
+/* lien de défi : monsite/#foot ouvre directement le quiz */
+const h = location.hash.slice(1);
+if(h === "admin") showAdmin();
+else if(/^partie-[A-Za-z0-9]{6}$/.test(h)){ openParty("join"); $("#pj-code").value = h.slice(7).toUpperCase(); }
+else if(h) extraReady.then(() => { if(QUIZ.some(q => q.id === h) && !document.body.className) start(h); });
+}
+</script>
+</body>
+</html>
