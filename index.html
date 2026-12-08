@@ -350,6 +350,7 @@ body.admin #home{display:none}body.admin #admin{display:block}
 
 <footer><div class="wrap">
   <p>Dream Quiz, créé par <b id="f-name">Lucifer Dreamwalker</b> (Dream Academy). Une erreur dans une question, une idée de quiz ou une pub à placer ? Écris sur WhatsApp : <a id="f-wa" href="https://wa.me/22372722238" target="_blank" rel="noopener">+223 72 72 22 38</a>.</p>
+  <p style="margin:6px 0 0"><a href="#admin" id="f-admin" style="color:var(--mut);font-size:13px">Admin</a></p>
 </div></footer>
 
 <div class="modal gate" id="gmodal" role="dialog" aria-modal="true" aria-labelledby="g-title">
@@ -994,6 +995,7 @@ $("#nq-add").addEventListener("click", addQBlock);
 $("#nq-fmt").addEventListener("change", fmtFields);
 $("#nq-save").addEventListener("click", saveQuiz);
 window.addEventListener("hashchange", () => { if(location.hash === "#admin") showAdmin(); });
+$("#f-admin").addEventListener("click", e => { e.preventDefault(); try{ history.replaceState(null,"","#admin"); }catch(x){} showAdmin(); });
 
 /* événements */
 $("#cats").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; cat = b.dataset.c; renderCats(); renderGrid(); });
