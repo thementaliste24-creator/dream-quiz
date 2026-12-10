@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Memory</title><style>:root{--a:#9b7bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;background:#16181c;color:#e8eaed;font-family:ui-monospace,Menlo,Consolas,monospace}
+body{display:flex;justify-content:center;padding:10px}
+.card{width:100%;max-width:400px;background:#1e2026;border:1px solid #2c2f36;border-radius:22px;padding:14px;box-shadow:0 8px 30px #0008}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ttl{flex:1;font-weight:800;font-size:22px;letter-spacing:1px;color:var(--a);line-height:1.05}
+.ttl small{display:block;font-size:22px}
+.sc{font-size:24px;font-weight:800}
+.hi{color:#f5b942;font-size:13px;line-height:1.1;text-align:left}
+.hi b{display:block;font-size:17px}
+.ib{width:42px;height:42px;border-radius:12px;border:1px solid #33363e;background:#25282f;color:#e8eaed;font-size:18px}
+.seg{display:flex;gap:8px;margin-bottom:12px}
+.seg button{flex:1;padding:11px 4px;border-radius:12px;border:1px solid #33363e;background:#25282f;color:#9aa0a6;font:700 14px inherit;font-family:inherit}
+.seg button.on{background:var(--a);color:#0b0d10;border-color:var(--a);box-shadow:0 0 16px var(--a)}
+.board{background:#0f1720;border:1px solid #2c2f36;border-radius:16px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pad button,.btn{padding:16px 0;border-radius:14px;border:1px solid #33363e;background:#25282f;color:#e8eaed;font-size:20px;font-family:inherit}
+.pad button:active,.btn:active,.seg button:active{transform:scale(.96)}
+.btn{padding:12px 16px;font-size:15px;font-weight:700}
+.btn.p{background:var(--a);color:#0b0d10;border-color:var(--a)}
+.msg{text-align:center;font-size:14px;color:#9aa0a6;margin-top:10px;min-height:18px}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b0d10cc;text-align:center;font-size:18px;font-weight:800}
+.ov.show{display:flex}
+.foot{text-align:center;font-size:10px;color:#5f6368;margin-top:10px}
+.g{display:grid;gap:7px;padding:10px}.g div{aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,#3a2f6b,#262046);display:flex;align-items:center;justify-content:center;font-size:26px;transition:transform .2s}
+.g div.o{background:#141b24;transform:rotateY(180deg)}.g div.ok{background:#173326}.g div span{transform:rotateY(180deg)}</style></head><body><div class="card"><div class="top"><div class="ttl">🃏<small>MEMORY</small></div><div class="sc" id="sc">000</div><div class="hi">HI<b id="hi">---</b></div><button class="ib" id="snd">🔊</button></div><div class="seg" id="lv"><button data-v="e">12</button><button data-v="m" class="on">16</button><button data-v="h">24</button></div>
+<div class="seg" id="pl"><button data-v="1" class="on">👤 Solo</button><button data-v="2">👥 2 joueurs</button></div>
+<div class="board"><div class="g" id="g"></div><div class="ov" id="ov"><div id="ot"></div><button class="btn p" id="again">Rejouer</button></div></div><div class="msg" id="m"></div><div class="foot">Dream Bot · Arcade</div></div><script>(function(){var GAME="memory",MUS=null;
+var K='dream_'+GAME,M={};
+function lget(k,d){try{var v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch(e){return k in M?M[k]:d}}
+function lset(k,v){M[k]=v;try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var snd=lget('snd',true),AC=null;
+function beep(f,d,t){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||'square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.08));o.stop(AC.currentTime+(d||.08))}catch(e){}}
+var BG=null,BGon=false,BGs=false;
+function chip(){if(BG||!actx())return;
+var L=[523,0,659,784,659,0,523,587,659,0,784,880,784,659,587,0,494,0,587,698,587,0,494,523,587,0,698,784,698,587,523,0],B=[131,131,98,98,110,110,87,98],st=0,nx=0,T=.16;
+BG=setInterval(function(){if(!BGon||!AC)return;if(nx<AC.currentTime)nx=AC.currentTime+.05;while(nx<AC.currentTime+.4){var f=L[st%32];if(f)tone(f,nx,T*.9,'triangle',.022);if(st%4==0)tone(B[(st>>2)%8],nx,T*3.6,'square',.012);st++;nx+=T}},120)}
+function tone(f,at,d,t,v){var o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+d+.02)}
+var MB=null,MS=null,MG=null,MK=0,MA=null;
+function actx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!='running'&&AC.resume)AC.resume();return AC}catch(e){return null}}
+function mplay(){if(MS||!MB)return;MS=AC.createBufferSource();MS.buffer=MB;MS.loop=true;MG=MG||AC.createGain();MG.gain.value=.6;MS.connect(MG);MG.connect(AC.destination);MS.start(0)}
+function mstop(){if(MS){try{MS.stop()}catch(e){}MS.disconnect();MS=null}}
+function bgm(on){BGon=on&&snd;var c=actx();
+if(typeof MUS=='string'&&MUS&&MK<3){
+ if(MK==0&&c){MK=1;try{var b=atob(MUS),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  var ok=function(buf){MB=buf;MK=2;if(BGon)mplay()},ko=function(){MK=3;bgm(BGon)};var pr=c.decodeAudioData(u.buffer,ok,ko);if(pr&&pr.catch)pr.catch(ko)}catch(e){MK=3}}
+ if(MK==2){if(BGon)mplay();else mstop()}
+ if(MK<3)return}
+if(typeof MUS=='string'&&MUS&&MK==3){if(!MA){MA=new Audio('data:audio/ogg;codecs=opus;base64,'+MUS);MA.loop=true;MA.volume=.6}
+ if(!MA.ko){if(BGon){var p=MA.play();if(p&&p.catch)p.catch(function(){MA.ko=1;bgm(BGon)})}else MA.pause();if(!MA.ko)return}}
+if(BGon)chip()}
+function bgStart(){BGs=true;bgm(true);document.removeEventListener('pointerdown',bgStart,true);document.removeEventListener('touchstart',bgStart,true);document.removeEventListener('keydown',bgStart,true)}
+document.addEventListener('pointerdown',bgStart,true);document.addEventListener('touchstart',bgStart,true);document.addEventListener('keydown',bgStart,true);
+document.addEventListener('visibilitychange',function(){bgm(BGs&&!document.hidden)});
+function sndBtn(){var b=$('#snd');if(!b)return;b.textContent=snd?'🔊':'🔇';b.onclick=function(){snd=!snd;lset('snd',snd);b.textContent=snd?'🔊':'🔇';BGs=true;bgm(snd)}}
+function pad3(n){n=String(Math.max(0,n|0));while(n.length<3)n='0'+n;return n}
+function setScore(n){var e=$('#sc');if(e)e.textContent=pad3(n)}
+function hiScore(n,lower){var h=lget('hi'+(typeof LVL!='undefined'?LVL:''),null);if(n!=null&&(h==null||(lower?n<h:n>h))){h=n;lset('hi'+(typeof LVL!='undefined'?LVL:''),h)}var e=$('#hi');if(e)e.textContent=h==null?'---':pad3(h);return h}
+function seg(sel,cb){var bs=$$(sel+' button');bs.forEach(function(b){b.onclick=function(){bs.forEach(function(x){x.classList.remove('on')});b.classList.add('on');cb(b.dataset.v)}})}
+sndBtn();
+
+var E='🐉🦊🐼🦁🐙🦋🍉🍒🌙⭐🔥⚡🎧🚀👻🍩'.match(/./gu),CNT={e:12,m:16,h:24},LVL='m',P=1,cards,sel,lock,moves,found,turn,pts;
+function sh(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
+function info(){$('#m').textContent=P==2?('Joueur '+(turn+1)+' joue · J1 '+pts[0]+' – '+pts[1]+' J2'):('Coups : '+moves)}
+function reset(){var k=CNT[LVL],pick=sh(E.slice()).slice(0,k/2);cards=sh(pick.concat(pick));sel=[];lock=false;moves=0;found=0;turn=0;pts=[0,0];setScore(0);
+var g=$('#g');g.style.gridTemplateColumns='repeat('+(k==24?6:4)+',1fr)';g.innerHTML='';
+cards.forEach(function(e,i){var d=document.createElement('div');d.onclick=function(){flip(i,d)};g.appendChild(d)});$('#ov').classList.remove('show');info()}
+function flip(i,d){if(lock||d.classList.contains('o'))return;d.classList.add('o');d.innerHTML='<span>'+cards[i]+'</span>';beep(520,.04);sel.push({i:i,d:d});
+if(sel.length<2)return;moves++;setScore(moves);var a=sel[0],b=sel[1];sel=[];
+if(cards[a.i]==cards[b.i]){a.d.classList.add('ok');b.d.classList.add('ok');found+=2;pts[turn]++;beep(880,.12);info();if(found==cards.length)win();return}
+lock=true;setTimeout(function(){[a,b].forEach(function(c){c.d.classList.remove('o');c.d.innerHTML=''});lock=false;if(P==2)turn=1-turn;info()},750)}
+function win(){var t;if(P==2)t=pts[0]==pts[1]?'🤝 Égalité '+pts[0]+' – '+pts[1]:'🏆 Joueur '+(pts[0]>pts[1]?1:2)+' gagne '+Math.max(pts[0],pts[1])+' – '+Math.min(pts[0],pts[1]);
+else{var b=hiScore(moves,true);t='🎉 Terminé en '+moves+' coups'+(b==moves?' · record !':'')}$('#ot').textContent=t;setTimeout(function(){$('#ov').classList.add('show')},500)}
+$('#again').onclick=reset;seg('#lv',function(v){LVL=v;hiScore();reset()});seg('#pl',function(v){P=+v;reset()});hiScore();reset();
+})();</script></body></html>

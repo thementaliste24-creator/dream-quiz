@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Morpion</title><style>:root{--a:#ff5a6a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;background:#16181c;color:#e8eaed;font-family:ui-monospace,Menlo,Consolas,monospace}
+body{display:flex;justify-content:center;padding:10px}
+.card{width:100%;max-width:400px;background:#1e2026;border:1px solid #2c2f36;border-radius:22px;padding:14px;box-shadow:0 8px 30px #0008}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ttl{flex:1;font-weight:800;font-size:22px;letter-spacing:1px;color:var(--a);line-height:1.05}
+.ttl small{display:block;font-size:22px}
+.sc{font-size:24px;font-weight:800}
+.hi{color:#f5b942;font-size:13px;line-height:1.1;text-align:left}
+.hi b{display:block;font-size:17px}
+.ib{width:42px;height:42px;border-radius:12px;border:1px solid #33363e;background:#25282f;color:#e8eaed;font-size:18px}
+.seg{display:flex;gap:8px;margin-bottom:12px}
+.seg button{flex:1;padding:11px 4px;border-radius:12px;border:1px solid #33363e;background:#25282f;color:#9aa0a6;font:700 14px inherit;font-family:inherit}
+.seg button.on{background:var(--a);color:#0b0d10;border-color:var(--a);box-shadow:0 0 16px var(--a)}
+.board{background:#0f1720;border:1px solid #2c2f36;border-radius:16px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pad button,.btn{padding:16px 0;border-radius:14px;border:1px solid #33363e;background:#25282f;color:#e8eaed;font-size:20px;font-family:inherit}
+.pad button:active,.btn:active,.seg button:active{transform:scale(.96)}
+.btn{padding:12px 16px;font-size:15px;font-weight:700}
+.btn.p{background:var(--a);color:#0b0d10;border-color:var(--a)}
+.msg{text-align:center;font-size:14px;color:#9aa0a6;margin-top:10px;min-height:18px}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b0d10cc;text-align:center;font-size:18px;font-weight:800}
+.ov.show{display:flex}
+.foot{text-align:center;font-size:10px;color:#5f6368;margin-top:10px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}.g div{aspect-ratio:1;border-radius:16px;background:#262a33;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900}
+.g div.X{color:#ff5a6a}.g div.O{color:#4fd1ff}.g div.w{background:#3a2a30}.sb{display:flex;justify-content:space-around;margin-top:10px;font-weight:800}</style></head><body><div class="card"><div class="top"><div class="ttl">❌<small>MORPION</small></div><button class="ib" id="snd">🔊</button></div><div class="seg" id="lv"><button data-v="e">🤖 Facile</button><button data-v="h" class="on">🤖 Expert</button><button data-v="2">👥 2 joueurs</button></div>
+<div class="board"><div class="g" id="g"></div></div><div class="msg" id="m"></div>
+<div class="sb"><span style="color:#ff5a6a">X <b id="sx">0</b></span><span>Nul <b id="sd">0</b></span><span style="color:#4fd1ff">O <b id="so">0</b></span></div>
+<div class="seg" style="margin-top:12px"><button id="nw">🔄 Nouvelle manche</button></div><div class="foot">Dream Bot · Arcade</div></div><script>(function(){var GAME="morpion",MUS=null;
+var K='dream_'+GAME,M={};
+function lget(k,d){try{var v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch(e){return k in M?M[k]:d}}
+function lset(k,v){M[k]=v;try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var snd=lget('snd',true),AC=null;
+function beep(f,d,t){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||'square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.08));o.stop(AC.currentTime+(d||.08))}catch(e){}}
+var BG=null,BGon=false,BGs=false;
+function chip(){if(BG||!actx())return;
+var L=[523,0,659,784,659,0,523,587,659,0,784,880,784,659,587,0,494,0,587,698,587,0,494,523,587,0,698,784,698,587,523,0],B=[131,131,98,98,110,110,87,98],st=0,nx=0,T=.16;
+BG=setInterval(function(){if(!BGon||!AC)return;if(nx<AC.currentTime)nx=AC.currentTime+.05;while(nx<AC.currentTime+.4){var f=L[st%32];if(f)tone(f,nx,T*.9,'triangle',.022);if(st%4==0)tone(B[(st>>2)%8],nx,T*3.6,'square',.012);st++;nx+=T}},120)}
+function tone(f,at,d,t,v){var o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+d+.02)}
+var MB=null,MS=null,MG=null,MK=0,MA=null;
+function actx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!='running'&&AC.resume)AC.resume();return AC}catch(e){return null}}
+function mplay(){if(MS||!MB)return;MS=AC.createBufferSource();MS.buffer=MB;MS.loop=true;MG=MG||AC.createGain();MG.gain.value=.6;MS.connect(MG);MG.connect(AC.destination);MS.start(0)}
+function mstop(){if(MS){try{MS.stop()}catch(e){}MS.disconnect();MS=null}}
+function bgm(on){BGon=on&&snd;var c=actx();
+if(typeof MUS=='string'&&MUS&&MK<3){
+ if(MK==0&&c){MK=1;try{var b=atob(MUS),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  var ok=function(buf){MB=buf;MK=2;if(BGon)mplay()},ko=function(){MK=3;bgm(BGon)};var pr=c.decodeAudioData(u.buffer,ok,ko);if(pr&&pr.catch)pr.catch(ko)}catch(e){MK=3}}
+ if(MK==2){if(BGon)mplay();else mstop()}
+ if(MK<3)return}
+if(typeof MUS=='string'&&MUS&&MK==3){if(!MA){MA=new Audio('data:audio/ogg;codecs=opus;base64,'+MUS);MA.loop=true;MA.volume=.6}
+ if(!MA.ko){if(BGon){var p=MA.play();if(p&&p.catch)p.catch(function(){MA.ko=1;bgm(BGon)})}else MA.pause();if(!MA.ko)return}}
+if(BGon)chip()}
+function bgStart(){BGs=true;bgm(true);document.removeEventListener('pointerdown',bgStart,true);document.removeEventListener('touchstart',bgStart,true);document.removeEventListener('keydown',bgStart,true)}
+document.addEventListener('pointerdown',bgStart,true);document.addEventListener('touchstart',bgStart,true);document.addEventListener('keydown',bgStart,true);
+document.addEventListener('visibilitychange',function(){bgm(BGs&&!document.hidden)});
+function sndBtn(){var b=$('#snd');if(!b)return;b.textContent=snd?'🔊':'🔇';b.onclick=function(){snd=!snd;lset('snd',snd);b.textContent=snd?'🔊':'🔇';BGs=true;bgm(snd)}}
+function pad3(n){n=String(Math.max(0,n|0));while(n.length<3)n='0'+n;return n}
+function setScore(n){var e=$('#sc');if(e)e.textContent=pad3(n)}
+function hiScore(n,lower){var h=lget('hi'+(typeof LVL!='undefined'?LVL:''),null);if(n!=null&&(h==null||(lower?n<h:n>h))){h=n;lset('hi'+(typeof LVL!='undefined'?LVL:''),h)}var e=$('#hi');if(e)e.textContent=h==null?'---':pad3(h);return h}
+function seg(sel,cb){var bs=$$(sel+' button');bs.forEach(function(b){b.onclick=function(){bs.forEach(function(x){x.classList.remove('on')});b.classList.add('on');cb(b.dataset.v)}})}
+sndBtn();
+
+var LVL='h',b,cur,over,st={X:0,O:0,D:0},L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],starter='X';
+function win(B){for(var i=0;i<8;i++){var l=L[i];if(B[l[0]]&&B[l[0]]==B[l[1]]&&B[l[0]]==B[l[2]])return l}return null}
+function mm(B,p){var w=win(B);if(w)return B[w[0]]=='O'?10:-10;if(B.every(Boolean))return 0;var best=p=='O'?-99:99;
+for(var i=0;i<9;i++)if(!B[i]){B[i]=p;var s=mm(B,p=='O'?'X':'O');B[i]='';best=p=='O'?Math.max(best,s):Math.min(best,s)}return best}
+function ai(){var free=[];b.forEach(function(v,i){if(!v)free.push(i)});if(LVL=='e'&&Math.random()<.6)return free[Math.random()*free.length|0];
+var bi=free[0],bs=-99;free.forEach(function(i){b[i]='O';var s=mm(b,'X');b[i]='';if(s>bs){bs=s;bi=i}});return bi}
+function msg(){$('#m').textContent=over||(LVL=='2'?'Au tour de '+cur:(cur=='X'?'À toi (X)':'Le bot réfléchit…'))}
+function draw(w){var g=$('#g');g.innerHTML='';b.forEach(function(v,i){var d=document.createElement('div');d.textContent=v;d.className=v+(w&&w.indexOf(i)>=0?' w':'');d.onclick=function(){play(i,true)};g.appendChild(d)});
+$('#sx').textContent=st.X;$('#so').textContent=st.O;$('#sd').textContent=st.D;msg()}
+function play(i,human){if(over||b[i])return;if(human&&LVL!='2'&&cur!='X')return;b[i]=cur;beep(cur=='X'?520:780,.06);var w=win(b);
+if(w){st[cur]++;over=(LVL=='2'?cur+' gagne !':(cur=='X'?'🎉 Tu as gagné !':'🤖 Le bot gagne'));beep(988,.3);draw(w);return}
+if(b.every(Boolean)){st.D++;over='🤝 Match nul';draw();return}cur=cur=='X'?'O':'X';draw();if(LVL!='2'&&cur=='O')setTimeout(function(){play(ai(),false)},350)}
+function reset(){b=['','','','','','','','',''];over='';cur=starter;starter=starter=='X'?'O':'X';draw();if(LVL!='2'&&cur=='O')setTimeout(function(){play(ai(),false)},350)}
+$('#nw').onclick=reset;seg('#lv',function(v){LVL=v;st={X:0,O:0,D:0};starter='X';reset()});reset();
+})();</script></body></html>
